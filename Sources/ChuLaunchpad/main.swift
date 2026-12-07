@@ -2559,10 +2559,18 @@ private enum AppSortOrder: Int {
     override func otherMouseDown(with event: NSEvent) { onBlankClick?() }
 }
 
+// 顶部菜单栏覆盖层：禁用 AppKit 默认的 constrainFrameRect（防止被推到菜单栏下方或跨屏偏移），
+// 且永不抢占 key/main 焦点。
+@MainActor final class MenuCoverPanel: NSPanel {
+    override func constrainFrameRect(_ frameRect: NSRect, to screen: NSScreen?) -> NSRect { frameRect }
+    override var canBecomeKey: Bool { false }
+    override var canBecomeMain: Bool { false }
+}
+
 @MainActor final class AppDelegate: NSObject, NSApplicationDelegate {
     private var window: LauncherWindow!
     private let backgroundView = LauncherBackgroundView(frame: .zero)
-    private var menuCover: NSPanel?
+    private var menuCover: MenuCoverPanel?
     private var menuCoverImage: NSImageView?
     private var menuCoverOverlay: NSView?
     private var menuCoverTint: NSView?
@@ -3967,9 +3975,20 @@ private enum AppSortOrder: Int {
                     self.filter(query: self.searchCapsule.stringValue, targetPage: self.pagedContainer.currentPage)
                 }
             }
-            if visible { self.scheduleBackdropWarmup() }
+            if visible {
+                self.window.alphaValue = 1
+                self.menuCover?.alphaValue = 1
+                self.menuCover?.orderFrontRegardless()
+                self.scheduleBackdropWarmup()
+            }
         }
-        if visible { menuCover?.orderFrontRegardless() }
+        if visible {
+            menuCover?.level = NSWindow.Level(rawValue: NSWindow.Level.statusBar.rawValue + 1)
+            if menuCover?.isVisible != true {
+                menuCover?.alphaValue = window.alphaValue
+            }
+            menuCover?.orderFrontRegardless()
+        }
         NSAnimationContext.runAnimationGroup { context in
             context.duration = duration
             context.timingFunction = visible
@@ -3999,6 +4018,8 @@ private enum AppSortOrder: Int {
     private func show() {
         if window.isVisible {
             if !launcherTargetVisible { updateManager.checkForUpdatesIfNeeded() }
+            let screen = window.screen ?? NSScreen.screens.first(where: { $0.frame.contains(NSEvent.mouseLocation) }) ?? NSScreen.main ?? NSScreen.screens[0]
+            prepareMenuCover(on: screen)
             transition(visible: true)
             return
         }
@@ -4094,10 +4115,11 @@ private enum AppSortOrder: Int {
         let height = menuCoverHeight(on: screen)
         let rect = NSRect(x: frame.minX, y: frame.maxY - height, width: frame.width, height: height)
         if menuCover == nil {
-            let cover = NSPanel(contentRect: rect, styleMask: [.borderless, .nonactivatingPanel], backing: .buffered, defer: false)
+            let cover = MenuCoverPanel(contentRect: rect, styleMask: [.borderless, .nonactivatingPanel], backing: .buffered, defer: false)
             cover.animationBehavior = .none
             cover.level = NSWindow.Level(rawValue: NSWindow.Level.statusBar.rawValue + 1)
-            cover.collectionBehavior = [.canJoinAllSpaces, .fullScreenAuxiliary, .stationary, .ignoresCycle]
+            // 与主窗口保持一致的 Space 行为（去掉 .stationary，防止切换桌面空间或休眠唤醒后被留在原 Space）
+            cover.collectionBehavior = [.canJoinAllSpaces, .fullScreenAuxiliary, .ignoresCycle]
             cover.ignoresMouseEvents = false
             cover.isOpaque = false
             cover.backgroundColor = .clear
@@ -4136,6 +4158,7 @@ private enum AppSortOrder: Int {
             menuCoverOverlay = overlay
             menuCoverTint = tint
         }
+        menuCover?.level = NSWindow.Level(rawValue: NSWindow.Level.statusBar.rawValue + 1)
         if menuCover?.frame != rect { menuCover?.setFrame(rect, display: true) }
         menuCoverImage?.frame = NSRect(x: 0, y: height - frame.height, width: frame.width, height: frame.height)
         menuCoverImage?.image = backgroundView.preparedWallpaper
@@ -4164,7 +4187,13 @@ private enum AppSortOrder: Int {
 
     @objc private func volumeChanged() { scheduleRefresh() }
     @objc private func manualRefresh() { refresh() }
-    @objc private func spaceChanged() { refreshVisibleWallpaper() }
+    @objc private func spaceChanged() {
+        if window.isVisible, launcherTargetVisible, let screen = window.screen ?? NSScreen.main {
+            prepareMenuCover(on: screen)
+            menuCover?.orderFrontRegardless()
+        }
+        refreshVisibleWallpaper()
+    }
     @objc private func screenParametersChanged() {
         guard window.isVisible, let screen = window.screen else { return }
         backgroundView.updateWallpaper(for: screen) { [weak self] in
@@ -4658,6 +4687,7 @@ private enum AppSortOrder: Int {
             self.window.orderOut(nil)
             self.menuCover?.orderOut(nil)
             self.window.alphaValue = 1.0
+            self.menuCover?.alphaValue = 1.0
             targetItemView?.resetLaunchAnimation()
             self.launchingItem = nil
             self.isLaunching = false
