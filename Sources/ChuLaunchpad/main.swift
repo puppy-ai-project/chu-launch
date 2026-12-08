@@ -4075,11 +4075,11 @@ private enum AppSortOrder: Int {
         min(screen.frame.height, max(NSStatusBar.system.thickness, screen.frame.maxY - screen.visibleFrame.maxY))
     }
 
-    // 顶部覆盖层比系统菜单栏略高一段，以完全盖住系统菜单栏向下投射的阴影（约 6~8pt），
-    // 同时保持在搜索栏（距顶 68pt）之上，与主窗口零重叠无缝拼接。
+    // 顶部覆盖层比系统菜单栏略高 8pt，刚好盖住系统菜单栏向下投射的阴影（约 6~7pt），
+    // 同时停在系统通知横幅起始位置（菜单栏下方约 12pt）之上，避免遮挡系统消息，并与主窗口零重叠无缝拼接。
     private func menuCoverHeight(on screen: NSScreen) -> CGFloat {
         let bar = menuBarHeight(on: screen)
-        let shadowPadding = min(20, max(0, 64 - bar))
+        let shadowPadding = min(8, max(0, 64 - bar))
         return min(screen.frame.height, bar + shadowPadding)
     }
 
