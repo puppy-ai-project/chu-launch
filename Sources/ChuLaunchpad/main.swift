@@ -36,14 +36,14 @@ import UniformTypeIdentifiers
         self.style = style
         self.onChange = onChange
         let panel = NSPanel(contentRect: NSRect(x: 0, y: 0, width: 380, height: 260), styleMask: [.titled, .closable, .utilityWindow], backing: .buffered, defer: false)
-        panel.title = "背景调试"
+        panel.title = L10n.t("debug.bg.title")
         panel.level = .init(rawValue: NSWindow.Level.floating.rawValue + 1)
         panel.center()
         super.init(window: panel)
         let fields: [(String, Double, Double, Double)] = [
-            ("模糊半径", 0, 150, style.blurRadius), ("亮度", -0.5, 0.5, style.brightness),
-            ("饱和度", 0, 2, style.saturation), ("色调", -3.14, 3.14, style.hue ?? 0),
-            ("背景遮罩透明度", 0, 1, style.overlayOpacity)
+            (L10n.t("debug.bg.blur"), 0, 150, style.blurRadius), (L10n.t("debug.bg.brightness"), -0.5, 0.5, style.brightness),
+            (L10n.t("debug.bg.saturation"), 0, 2, style.saturation), (L10n.t("debug.bg.hue"), -3.14, 3.14, style.hue ?? 0),
+            (L10n.t("debug.bg.overlay"), 0, 1, style.overlayOpacity)
         ]
         for (index, field) in fields.enumerated() {
             let y = 211 - CGFloat(index) * 42
@@ -497,18 +497,18 @@ enum AnimationHelper {
         searchField.autoresizingMask = [.width]
 
         // 占位文字：浅灰白色
-        setPlaceholder("搜索应用")
+        setPlaceholder(L10n.t("search.apps.placeholder"))
 
         addSubview(searchField)
 
         clearButton.title = ""
-        clearButton.image = NSImage(systemSymbolName: "xmark.circle.fill", accessibilityDescription: "清除搜索")?
+        clearButton.image = NSImage(systemSymbolName: "xmark.circle.fill", accessibilityDescription: L10n.t("search.clear"))?
             .withSymbolConfiguration(NSImage.SymbolConfiguration(pointSize: 14, weight: .regular))
         clearButton.contentTintColor = NSColor.white.withAlphaComponent(0.62)
         clearButton.isBordered = false
         clearButton.target = self
         clearButton.action = #selector(clearSearch(_:))
-        clearButton.setAccessibilityLabel("清除搜索")
+        clearButton.setAccessibilityLabel(L10n.t("search.clear"))
         clearButton.isHidden = true
         addSubview(clearButton)
     }
@@ -588,7 +588,7 @@ enum AnimationHelper {
     private let glassView = NSVisualEffectView()
     private let surfaceTintView = NSView()
     private let borderOverlay = NSView()
-    private let titleLabel = NSTextField(labelWithString: "重命名分组")
+    private let titleLabel = NSTextField(labelWithString: L10n.t("folder.rename"))
     private let subtitleLabel = NSTextField(labelWithString: "")
     private let fieldContainer = NSView()
     private let clearButton = NSButton()
@@ -605,8 +605,8 @@ enum AnimationHelper {
         self.isDissolving = isDissolving
         self.existingNames = existingNames
         self.field = NSTextField(string: isDissolving ? "" : name)
-        self.cancelButton = SettingsActionButton(frame: NSRect(x: 24, y: 220, width: 160, height: 34), style: .secondary, title: "取消")
-        self.confirmButton = SettingsActionButton(frame: NSRect(x: 196, y: 220, width: 160, height: 34), style: .primary, title: isDissolving ? "确认解散" : "完成")
+        self.cancelButton = SettingsActionButton(frame: NSRect(x: 24, y: 220, width: 160, height: 34), style: .secondary, title: L10n.t("common.cancel"))
+        self.confirmButton = SettingsActionButton(frame: NSRect(x: 196, y: 220, width: 160, height: 34), style: .primary, title: isDissolving ? L10n.t("folder.dissolve.confirm_button") : L10n.t("common.done"))
         super.init(frame: frame)
         setupHierarchy(name: name, icon: icon)
         applyTheme()
@@ -666,14 +666,14 @@ enum AnimationHelper {
         flippedShell.addSubview(iconHolder)
 
         // 居中标题与副标题
-        titleLabel.stringValue = isDissolving ? "解散分组" : "重命名分组"
+        titleLabel.stringValue = isDissolving ? L10n.t("folder.dissolve") : L10n.t("folder.rename")
         titleLabel.font = .systemFont(ofSize: 16.5, weight: .bold)
         titleLabel.textColor = .labelColor
         titleLabel.alignment = .center
         titleLabel.frame = NSRect(x: 24, y: 98, width: Self.cardWidth - 48, height: 22)
         flippedShell.addSubview(titleLabel)
 
-        subtitleLabel.stringValue = isDissolving ? "输入数字 1 后解散“\(name)”，应用将移回一级" : "输入新的分组名称，按回车确认"
+        subtitleLabel.stringValue = isDissolving ? L10n.f("folder.dissolve.subtitle", name) : L10n.t("folder.rename.subtitle")
         subtitleLabel.font = .systemFont(ofSize: 12, weight: .regular)
         subtitleLabel.textColor = .secondaryLabelColor
         subtitleLabel.alignment = .center
@@ -695,7 +695,7 @@ enum AnimationHelper {
         field.alignment = .left
         field.maximumNumberOfLines = 1
         field.lineBreakMode = .byTruncatingTail
-        field.placeholderString = isDissolving ? "输入 1 确认解散" : nil
+        field.placeholderString = isDissolving ? L10n.t("folder.dissolve.placeholder") : nil
         field.delegate = self
         let fieldHeight: CGFloat = 20
         field.frame = NSRect(x: 12, y: floor((38 - fieldHeight) / 2), width: Self.cardWidth - 48 - 44, height: fieldHeight)
@@ -705,7 +705,7 @@ enum AnimationHelper {
         clearButton.isBordered = false
         clearButton.title = ""
         let clearConfig = NSImage.SymbolConfiguration(pointSize: 13.5, weight: .medium)
-        clearButton.image = NSImage(systemSymbolName: "xmark.circle.fill", accessibilityDescription: "清空名称")?.withSymbolConfiguration(clearConfig)
+        clearButton.image = NSImage(systemSymbolName: "xmark.circle.fill", accessibilityDescription: L10n.t("folder.rename.clear"))?.withSymbolConfiguration(clearConfig)
         clearButton.contentTintColor = .tertiaryLabelColor
         clearButton.target = self
         clearButton.action = #selector(clearText)
@@ -842,7 +842,7 @@ enum AnimationHelper {
             errorLabel.isHidden = true
             confirmButton.isEnabled = false
         } else if trimmed != originalName && existingNames.contains(trimmed) {
-            errorLabel.stringValue = "已存在名为“\(trimmed)”的分组"
+            errorLabel.stringValue = L10n.f("folder.rename.duplicate", trimmed)
             errorLabel.isHidden = false
             confirmButton.isEnabled = false
         } else {
@@ -1060,14 +1060,14 @@ enum AnimationHelper {
         let menu = NSMenu()
         if hasMultipleSelection && !appRecord.path.hasPrefix("chu-folder:") {
             let selectionCount = selectedApps.count
-            let selectionLabel = menu.addItem(withTitle: "已选择 \(selectionCount) 个应用", action: nil, keyEquivalent: "")
+            let selectionLabel = menu.addItem(withTitle: L10n.f("main.selection.count", selectionCount), action: nil, keyEquivalent: "")
             selectionLabel.isEnabled = false
-            let createGroup = menu.addItem(withTitle: "新建分组", action: #selector(AppDelegate.createGroupFromSelectionMenu), keyEquivalent: "")
+            let createGroup = menu.addItem(withTitle: L10n.t("folder.new"), action: #selector(AppDelegate.createGroupFromSelectionMenu), keyEquivalent: "")
             createGroup.target = NSApp.delegate
             MenuSymbols.apply("folder.badge.plus", to: createGroup)
-            let move = menu.addItem(withTitle: "移动分组", action: nil, keyEquivalent: "")
+            let move = menu.addItem(withTitle: L10n.t("folder.move_group"), action: nil, keyEquivalent: "")
             let submenu = NSMenu()
-            let ungroup = submenu.addItem(withTitle: "无分组", action: #selector(AppDelegate.moveSelectionToFolderMenu(_:)), keyEquivalent: "")
+            let ungroup = submenu.addItem(withTitle: L10n.t("folder.none"), action: #selector(AppDelegate.moveSelectionToFolderMenu(_:)), keyEquivalent: "")
             ungroup.target = NSApp.delegate
             ungroup.representedObject = ""
             for name in availableFolders where !isInsideFolder || name != appRecord.folder {
@@ -1081,14 +1081,14 @@ enum AnimationHelper {
 
         if !appRecord.path.hasPrefix("chu-folder:") {
             if !isInsideFolder && !hasMultipleSelection {
-                let create = menu.addItem(withTitle: "新建分组", action: #selector(createFolderFromMenu), keyEquivalent: "")
+                let create = menu.addItem(withTitle: L10n.t("folder.new"), action: #selector(createFolderFromMenu), keyEquivalent: "")
                 create.target = self
                 MenuSymbols.apply("folder.badge.plus", to: create)
             }
 
-            let move = menu.addItem(withTitle: "移至分组", action: nil, keyEquivalent: "")
+            let move = menu.addItem(withTitle: L10n.t("folder.move_to"), action: nil, keyEquivalent: "")
             let submenu = NSMenu()
-            let ungroup = submenu.addItem(withTitle: "无分组", action: #selector(moveToUngrouped), keyEquivalent: "")
+            let ungroup = submenu.addItem(withTitle: L10n.t("folder.none"), action: #selector(moveToUngrouped), keyEquivalent: "")
             ungroup.target = self
             if appRecord.folder == nil { ungroup.state = .on }
             for name in availableFolders {
@@ -1100,20 +1100,20 @@ enum AnimationHelper {
             move.submenu = submenu
             menu.addItem(.separator())
         } else {
-            let rename = menu.addItem(withTitle: "重命名分组", action: #selector(renameFolderFromMenu), keyEquivalent: "")
+            let rename = menu.addItem(withTitle: L10n.t("folder.rename"), action: #selector(renameFolderFromMenu), keyEquivalent: "")
             rename.target = self
             MenuSymbols.apply("pencil", to: rename)
-            let dissolve = menu.addItem(withTitle: "解散分组", action: #selector(dissolveFolderFromMenu), keyEquivalent: "")
+            let dissolve = menu.addItem(withTitle: L10n.t("folder.dissolve"), action: #selector(dissolveFolderFromMenu), keyEquivalent: "")
             dissolve.target = self
             MenuSymbols.apply("folder.badge.minus", to: dissolve)
             menu.addItem(.separator())
         }
         for (title, action, symbol) in [
-            ("打开", #selector(openFromMenu), "macwindow"),
-            ("在访达中显示", #selector(revealFromMenu), "folder"),
-            ("显示简介", #selector(showInfo), "info.circle"),
-            ("快速查看", #selector(previewAppFromMenu), "eye"),
-            ("共享…", #selector(shareApp), "square.and.arrow.up")
+            (L10n.t("common.open"), #selector(openFromMenu), "macwindow"),
+            (L10n.t("context.reveal_in_finder"), #selector(revealFromMenu), "folder"),
+            (L10n.t("context.get_info"), #selector(showInfo), "info.circle"),
+            (L10n.t("context.quick_look"), #selector(previewAppFromMenu), "eye"),
+            (L10n.t("context.share"), #selector(shareApp), "square.and.arrow.up")
         ] {
             let item = menu.addItem(withTitle: title, action: action, keyEquivalent: "")
             item.target = self
@@ -2420,7 +2420,7 @@ struct FolderAppearance: Codable, Sendable {
         title.textColor = .white
         title.wantsLayer = true
         searchCapsule.wantsLayer = true
-        searchCapsule.setPlaceholder("搜索当前目录")
+        searchCapsule.setPlaceholder(L10n.t("search.folder.placeholder"))
         indicator.wantsLayer = true
         pages.columns = 6
         pages.rows = 3
@@ -2746,7 +2746,7 @@ private enum AppSortOrder: Int {
         }
         backgroundView.addSubview(searchCapsule)
         moreButton.title = ""
-        moreButton.image = NSImage(systemSymbolName: "ellipsis.circle", accessibilityDescription: "更多选项")
+        moreButton.image = NSImage(systemSymbolName: "ellipsis.circle", accessibilityDescription: L10n.t("main.more_options"))
         moreButton.contentTintColor = .white
         moreButton.isBordered = false
         moreButton.target = self
@@ -2761,7 +2761,7 @@ private enum AppSortOrder: Int {
         selectionCountLabel.setAccessibilityLabel("")
         selectionCountLabel.isHidden = true
         backgroundView.addSubview(selectionCountLabel)
-        updateNoticeButton.title = "发现新版本"
+        updateNoticeButton.title = L10n.t("main.update_notice.title")
         updateNoticeButton.font = .systemFont(ofSize: 12, weight: .semibold)
         updateNoticeButton.contentTintColor = .white
         updateNoticeButton.isBordered = false
@@ -2770,8 +2770,8 @@ private enum AppSortOrder: Int {
         updateNoticeButton.layer?.cornerRadius = 14
         updateNoticeButton.target = self
         updateNoticeButton.action = #selector(openUpdateNotice)
-        updateNoticeButton.toolTip = "发现新版本，点击查看并更新"
-        updateNoticeButton.setAccessibilityLabel("发现新版本，打开关于与更新")
+        updateNoticeButton.toolTip = L10n.t("main.update_notice.tooltip")
+        updateNoticeButton.setAccessibilityLabel(L10n.t("main.update_notice.a11y"))
         updateNoticeButton.isHidden = true
         backgroundView.addSubview(updateNoticeButton)
 
@@ -2911,20 +2911,21 @@ private enum AppSortOrder: Int {
     }
 
     private func configureMoreMenu() {
-        let settings = NSMenuItem(title: "设置", action: #selector(openSettings), keyEquivalent: "")
+        moreMenu.removeAllItems()
+        let settings = NSMenuItem(title: L10n.t("menu.settings"), action: #selector(openSettings), keyEquivalent: "")
         settings.target = self
         moreMenu.addItem(settings)
         MenuSymbols.apply("gearshape", to: settings)
-        let refreshApps = NSMenuItem(title: "刷新应用", action: #selector(manualRefresh), keyEquivalent: "")
+        let refreshApps = NSMenuItem(title: L10n.t("menu.refresh_apps"), action: #selector(manualRefresh), keyEquivalent: "")
         refreshApps.target = self
         moreMenu.addItem(refreshApps)
         MenuSymbols.apply("arrow.clockwise", to: refreshApps)
-        let sort = NSMenuItem(title: "排序方式", action: nil, keyEquivalent: "")
+        let sort = NSMenuItem(title: L10n.t("menu.sort"), action: nil, keyEquivalent: "")
         let submenu = NSMenu()
         for (title, order, symbol) in [
-            ("添加日期降序", AppSortOrder.dateDescending, "calendar.badge.clock"),
-            ("添加日期升序", .dateAscending, "calendar"),
-            ("名称", .name, "textformat.abc")
+            (L10n.t("menu.sort.date_desc"), AppSortOrder.dateDescending, "calendar.badge.clock"),
+            (L10n.t("menu.sort.date_asc"), .dateAscending, "calendar"),
+            (L10n.t("menu.sort.name"), .name, "textformat.abc")
         ] {
             let item = NSMenuItem(title: title, action: #selector(changeSort(_:)), keyEquivalent: "")
             item.target = self
@@ -2936,15 +2937,15 @@ private enum AppSortOrder: Int {
         moreMenu.addItem(sort)
         MenuSymbols.apply("arrow.up.arrow.down", to: sort)
         moreMenu.addItem(.separator())
-        let update = NSMenuItem(title: "检查更新", action: #selector(checkForUpdates), keyEquivalent: "")
+        let update = NSMenuItem(title: L10n.t("menu.check_updates"), action: #selector(checkForUpdates), keyEquivalent: "")
         update.target = self
         moreMenu.addItem(update)
         MenuSymbols.apply("arrow.down.circle", to: update)
-        let restart = NSMenuItem(title: "重启应用", action: #selector(restartApp), keyEquivalent: "")
+        let restart = NSMenuItem(title: L10n.t("menu.restart_app"), action: #selector(restartApp), keyEquivalent: "")
         restart.target = self
         moreMenu.addItem(restart)
         MenuSymbols.apply("arrow.clockwise.circle", to: restart)
-        let quit = NSMenuItem(title: "退出应用", action: #selector(NSApplication.terminate(_:)), keyEquivalent: "q")
+        let quit = NSMenuItem(title: L10n.t("menu.quit_app"), action: #selector(NSApplication.terminate(_:)), keyEquivalent: "q")
         moreMenu.addItem(quit)
         MenuSymbols.apply("power", to: quit)
     }
@@ -2960,11 +2961,11 @@ private enum AppSortOrder: Int {
         let searching = !searchCapsule.stringValue.isEmpty
         moreButton.isHidden = folderOpen
         let selectedCount = selectedAppPaths.count
-        selectionCountLabel.stringValue = selectedCount > 0 ? "已选择 \(selectedCount) 个应用" : "按住 ⌘ 可选中多个应用"
+        selectionCountLabel.stringValue = selectedCount > 0 ? L10n.f("main.selection.count", selectedCount) : L10n.t("main.selection.hint")
         selectionCountLabel.textColor = selectedCount > 0
             ? .white
             : NSColor.white.withAlphaComponent(0.48)
-        selectionCountLabel.setAccessibilityLabel(selectedCount > 0 ? "已选择 \(selectedCount) 个应用" : "按住 Command 可选中多个应用")
+        selectionCountLabel.setAccessibilityLabel(selectedCount > 0 ? L10n.f("main.selection.count", selectedCount) : L10n.t("main.selection.hint.a11y"))
         selectionCountLabel.sizeToFit()
         let labelWidth = selectionCountLabel.intrinsicContentSize.width
         let labelHeight: CGFloat = 20
@@ -3007,7 +3008,7 @@ private enum AppSortOrder: Int {
 
     private func updateSortMenu() {
         let current = AppSortOrder.current.rawValue
-        moreMenu.items.first(where: { $0.title == "排序方式" })?.submenu?.items.forEach { item in
+        moreMenu.items.first(where: { $0.submenu != nil })?.submenu?.items.forEach { item in
             item.state = (item.representedObject as? Int) == current ? .on : .off
         }
     }
@@ -3091,25 +3092,54 @@ private enum AppSortOrder: Int {
         openSettingsPanel(initialTab: .about)
     }
 
-    private func openSettingsPanel(initialTab: SettingsTab) {
+    private func changeLanguage(_ language: AppLanguage) {
+        L10n.setLanguage(language)
+        searchCapsule.setPlaceholder(L10n.t("search.apps.placeholder"))
+        folderSearchCapsule.setPlaceholder(L10n.t("search.folder.placeholder"))
+        moreButton.image = NSImage(systemSymbolName: "ellipsis.circle", accessibilityDescription: L10n.t("main.more_options"))
+        updateNoticeButton.title = L10n.t("main.update_notice.title")
+        updateNoticeButton.toolTip = L10n.t("main.update_notice.tooltip")
+        updateNoticeButton.setAccessibilityLabel(L10n.t("main.update_notice.a11y"))
+        configureMoreMenu()
+        setupMenu()
+        updateMoreButton()
+
+        // 原地无缝重建当前打开的设置面板，使所有标签、标题与状态文本立即切换为新语言
+        if let existing = settingsPanel {
+            let activeTab = existing.currentTab
+            let savedFrame = existing.frame
+            let oldBackdrop = existing.superview
+            existing.cancelHotKeyRecording()
+            settingsPanel = nil
+            dockStatusTimer?.invalidate()
+            dockStatusTimer = nil
+            oldBackdrop?.removeFromSuperview()
+            openSettingsPanel(initialTab: activeTab, animated: false, restoredFrame: savedFrame)
+        }
+    }
+
+    private func openSettingsPanel(initialTab: SettingsTab, animated: Bool = true, restoredFrame: NSRect? = nil) {
         if let existing = settingsPanel {
             existing.selectTab(initialTab)
             existing.setLaunchAtLogin(enabled: LaunchAtLoginManager.isEnabled())
             existing.setBlurRadius(backgroundView.style.blurRadius)
+            existing.setLanguage(L10n.currentLanguage)
             refreshDockStatus()
             window.makeFirstResponder(nil)
             return
         }
 
         let bounds = backgroundView.bounds
-        let panelHeight: CGFloat = 576
-        let panel = SettingsPanelView(frame: NSRect(x: floor(bounds.midX - 340), y: floor(bounds.midY - panelHeight / 2), width: 680, height: panelHeight))
+        let panelHeight: CGFloat = 470
+        let panelFrame = restoredFrame ?? NSRect(x: floor(bounds.midX - 340), y: floor(bounds.midY - panelHeight / 2), width: 680, height: panelHeight)
+        let panel = SettingsPanelView(frame: panelFrame)
         panel.autoresizingMask = [.minXMargin, .maxXMargin, .minYMargin, .maxYMargin]
         panel.onAboutSelected = { [weak self] in self?.updateManager.checkForUpdatesIfNeeded() }
         panel.selectTab(initialTab)
         panel.setHotKeyStatus(hotKeyManager.lastStatus)
         panel.setLaunchAtLogin(enabled: LaunchAtLoginManager.isEnabled())
         panel.setBlurRadius(backgroundView.style.blurRadius)
+        panel.setLanguage(L10n.currentLanguage)
         panel.applyUpdateState(updateManager.state)
 
         panel.onCheckUpdates = { [weak self] in self?.updateManager.checkForUpdates() }
@@ -3134,6 +3164,9 @@ private enum AppSortOrder: Int {
         panel.onDockPinChanged = { [weak self] enabled in self?.changeDockPin(enabled) }
         panel.onBlurRadiusChanged = { [weak self] radius in
             self?.applyBlurRadiusLive(radius)
+        }
+        panel.onLanguageChanged = { [weak self] language in
+            self?.changeLanguage(language)
         }
         panel.onLaunchAtLoginChanged = { [weak self] enabled in
             do {
@@ -3203,7 +3236,7 @@ private enum AppSortOrder: Int {
         backgroundView.addSubview(backdrop, positioned: .above, relativeTo: nil)
         pointerDown = nil
 
-        if !NSWorkspace.shared.accessibilityDisplayShouldReduceMotion {
+        if animated && !NSWorkspace.shared.accessibilityDisplayShouldReduceMotion {
             backdrop.alphaValue = 0
             menuSettingsShade?.alphaValue = 0
             menuSettingsShade?.isHidden = false
@@ -3262,19 +3295,19 @@ private enum AppSortOrder: Int {
         menu.addItem(appItem)
         let appMenu = NSMenu()
         appItem.submenu = appMenu
-        let settings = appMenu.addItem(withTitle: "设置…", action: #selector(openSettings), keyEquivalent: ",")
+        let settings = appMenu.addItem(withTitle: L10n.t("menu.settings.ellipsis"), action: #selector(openSettings), keyEquivalent: ",")
         settings.target = self
         MenuSymbols.apply("gearshape", to: settings)
-        let refreshApps = appMenu.addItem(withTitle: "重新扫描应用", action: #selector(manualRefresh), keyEquivalent: "r")
+        let refreshApps = appMenu.addItem(withTitle: L10n.t("menu.rescan_apps"), action: #selector(manualRefresh), keyEquivalent: "r")
         refreshApps.target = self
         MenuSymbols.apply("arrow.clockwise", to: refreshApps)
         #if DEBUG
-        let debug = appMenu.addItem(withTitle: "背景调试…", action: #selector(showBackgroundDebug), keyEquivalent: "d")
+        let debug = appMenu.addItem(withTitle: L10n.t("menu.bg_debug"), action: #selector(showBackgroundDebug), keyEquivalent: "d")
         debug.target = self
         MenuSymbols.apply("slider.horizontal.3", to: debug)
         #endif
         appMenu.addItem(.separator())
-        let quit = appMenu.addItem(withTitle: "退出 \(DockPin.appDisplayName)", action: #selector(NSApplication.terminate(_:)), keyEquivalent: "q")
+        let quit = appMenu.addItem(withTitle: L10n.f("menu.quit_named", DockPin.appDisplayName), action: #selector(NSApplication.terminate(_:)), keyEquivalent: "q")
         MenuSymbols.apply("power", to: quit)
         NSApp.mainMenu = menu
     }
@@ -4410,9 +4443,9 @@ private enum AppSortOrder: Int {
 
     private func createFolder(containing app: AppRecord) {
         let alert = NSAlert()
-        alert.messageText = "新建分组"
-        alert.addButton(withTitle: "创建")
-        alert.addButton(withTitle: "取消")
+        alert.messageText = L10n.t("folder.new")
+        alert.addButton(withTitle: L10n.t("common.create"))
+        alert.addButton(withTitle: L10n.t("common.cancel"))
         let field = NSTextField(string: Layout.nextAvailableFolderName(existingNames: Set(apps.compactMap(\.folder))))
         field.frame = NSRect(x: 0, y: 0, width: 240, height: 24)
         alert.accessoryView = field
@@ -4437,9 +4470,9 @@ private enum AppSortOrder: Int {
         guard selected.count > 1 else { NSSound.beep(); return }
         let existingNames = Set(apps.compactMap(\.folder))
         let alert = NSAlert()
-        alert.messageText = "新建分组"
-        alert.addButton(withTitle: "创建")
-        alert.addButton(withTitle: "取消")
+        alert.messageText = L10n.t("folder.new")
+        alert.addButton(withTitle: L10n.t("common.create"))
+        alert.addButton(withTitle: L10n.t("common.cancel"))
         let field = NSTextField(string: Layout.nextAvailableFolderName(existingNames: existingNames))
         field.frame = NSRect(x: 0, y: 0, width: 240, height: 24)
         alert.accessoryView = field

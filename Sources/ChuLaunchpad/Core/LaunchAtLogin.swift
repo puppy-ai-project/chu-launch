@@ -68,7 +68,7 @@ enum LaunchAtLoginManager {
         let fm = FileManager.default
         if enabled {
             guard !executablePath.isEmpty else {
-                throw NSError(domain: label, code: 1, userInfo: [NSLocalizedDescriptionKey: "无法定位当前应用可执行文件路径"])
+                throw NSError(domain: label, code: 1, userInfo: [NSLocalizedDescriptionKey: L10n.t("settings.login.error.no_exec")])
             }
             try fm.createDirectory(at: plistURL.deletingLastPathComponent(), withIntermediateDirectories: true)
             let plist: [String: Any] = [

@@ -1,0 +1,150 @@
+/* 繁體中文 (zh-Hant) */
+
+/* 通用 */
+"common.cancel" = "取消";
+"common.done" = "完成";
+"common.create" = "建立";
+"common.unknown" = "未知";
+"common.open" = "打開";
+
+/* 搜尋與主介面 */
+"search.apps.placeholder" = "搜尋應用程式";
+"search.folder.placeholder" = "搜尋目前目錄";
+"search.clear" = "清除搜尋";
+"main.more_options" = "更多選項";
+"main.update_notice.title" = "發現新版本";
+"main.update_notice.tooltip" = "發現新版本，點擊檢視並更新";
+"main.update_notice.a11y" = "發現新版本，打開關於與更新";
+"main.selection.count" = "已選擇 %d 個應用程式";
+"main.selection.hint" = "按住 ⌘ 可選取多個應用程式";
+"main.selection.hint.a11y" = "按住 Command 可選取多個應用程式";
+
+/* 更多選單與主選單 */
+"menu.settings" = "設定";
+"menu.settings.ellipsis" = "設定…";
+"menu.refresh_apps" = "重新整理應用程式";
+"menu.rescan_apps" = "重新掃描應用程式";
+"menu.sort" = "排序方式";
+"menu.sort.date_desc" = "加入日期降冪";
+"menu.sort.date_asc" = "加入日期升冪";
+"menu.sort.name" = "名稱";
+"menu.check_updates" = "檢查更新";
+"menu.restart_app" = "重新啟動應用程式";
+"menu.quit_app" = "結束應用程式";
+"menu.quit_named" = "結束 %@";
+"menu.bg_debug" = "背景除錯…";
+
+/* 分組與右鍵選單 */
+"folder.default_name" = "新增資料夾";
+"folder.new" = "新增分組";
+"folder.move_group" = "移動分組";
+"folder.move_to" = "移至分組";
+"folder.none" = "無分組";
+"folder.rename" = "重新命名分組";
+"folder.dissolve" = "解散分組";
+"folder.dissolve.confirm_button" = "確認解散";
+"folder.dissolve.subtitle" = "輸入數字 1 後解散「%@」，應用程式將移回第一層";
+"folder.dissolve.placeholder" = "輸入 1 確認解散";
+"folder.rename.subtitle" = "輸入新的分組名稱，按 Enter 確認";
+"folder.rename.clear" = "清空名稱";
+"folder.rename.duplicate" = "已存在名為「%@」的分組";
+"context.reveal_in_finder" = "在 Finder 中顯示";
+"context.get_info" = "顯示簡介";
+"context.quick_look" = "快速檢視";
+"context.share" = "分享…";
+
+/* 背景除錯 */
+"debug.bg.title" = "背景除錯";
+"debug.bg.blur" = "模糊半徑";
+"debug.bg.brightness" = "亮度";
+"debug.bg.saturation" = "飽和度";
+"debug.bg.hue" = "色調";
+"debug.bg.overlay" = "背景遮罩透明度";
+
+/* 設定面板 - 框架 */
+"settings.title" = "設定";
+"settings.tab.general" = "一般";
+"settings.tab.appearance" = "外觀";
+"settings.tab.shortcuts" = "快捷鍵";
+"settings.tab.about" = "關於";
+"settings.close" = "關閉設定";
+
+/* 設定面板 - 快捷鍵 */
+"settings.hotkey.title" = "呼出快捷鍵";
+"settings.hotkey.subtitle" = "在任意介面按下以顯示或隱藏啟動器";
+"settings.hotkey.recording_placeholder" = "請按下快捷鍵…";
+"settings.hotkey.click_to_record" = "點擊錄製";
+"settings.hotkey.recording_hint" = "請按下新的組合鍵（如 ⌘F3、⌥Space），按 Esc 取消，按 ⌫ 停用。";
+"settings.hotkey.reset" = "還原預設快捷鍵";
+"settings.hotkey.reset.tooltip" = "還原預設快捷鍵 (%@)";
+"settings.hotkey.invalid_modifier" = "請搭配 ⌘、⌥ 或 ⌃ 修飾鍵，或直接使用功能鍵 F1–F12。";
+"settings.hotkey.status.enabled" = "已啟用，在任意介面按下 %@ 即可呼出或隱藏啟動器。";
+"settings.hotkey.status.conflict" = "快捷鍵 %@ 已被系統或其他應用程式佔用，請點擊右側更換。";
+"settings.hotkey.status.disabled" = "已停用全域快捷鍵，點擊右側輸入框重新設定或還原預設。";
+
+/* 設定面板 - 登入自啟 */
+"settings.login.title" = "登入時自動啟動";
+"settings.login.subtitle" = "開機後於背景靜默待命，隨時按快捷鍵呼出";
+"settings.login.status.failed" = "設定失敗：%@";
+"settings.login.status.enabled" = "已開啟，下次登入 macOS 時將於背景自動啟動。";
+"settings.login.status.disabled" = "未開啟，開機後需手動打開 Chu Launchpad。";
+"settings.login.error.no_exec" = "無法定位目前應用程式執行檔路徑";
+
+/* 設定面板 - Dock */
+"settings.dock.title" = "固定到 Dock";
+"settings.dock.status.checking" = "正在檢查…";
+"settings.dock.status.updating" = "正在更新…";
+"settings.dock.status.failed" = "設定失敗：%@";
+"settings.dock.status.unreadable" = "無法讀取 Dock 狀態";
+"settings.dock.status.pinned" = "已固定，點擊 Dock 圖示可呼出";
+"settings.dock.status.unpinned" = "未固定，可隨時開啟";
+
+/* 設定面板 - 毛玻璃模糊度 */
+"settings.blur.title" = "背景毛玻璃模糊度";
+"settings.blur.subtitle" = "拖動滑桿即時調整桌布模糊程度";
+"settings.blur.reset" = "還原預設模糊度";
+"settings.blur.reset.tooltip" = "還原預設模糊度 (%d)";
+"settings.blur.sharp" = "清晰";
+"settings.blur.soft" = "柔和";
+
+/* 設定面板 - 語言 */
+"settings.language.title" = "顯示語言";
+"settings.language.subtitle" = "切換應用程式介面語言，立即生效";
+
+/* 設定面板 - 關於與更新 */
+"settings.about.tagline" = "輕量、純粹的 macOS 原生離線應用程式啟動器";
+"settings.updates.title" = "軟體更新";
+"settings.updates.subtitle" = "GitHub Releases 正式版";
+"settings.updates.check" = "檢查更新";
+"settings.updates.checking_button" = "檢查中…";
+"settings.updates.download" = "下載新版";
+"settings.updates.cancel_download" = "取消下載";
+"settings.updates.install_restart" = "重啟安裝";
+"settings.updates.installing_button" = "安裝中…";
+"settings.updates.retry_download" = "重試下載";
+"settings.updates.processing" = "處理中…";
+"settings.updates.reveal_package" = "在 Finder 中顯示安裝套件";
+"settings.updates.status.idle" = "點擊「檢查更新」檢視是否有可用的新版本。";
+"settings.updates.status.checking" = "正在檢查更新…";
+"settings.updates.status.up_to_date" = "目前已是最新版本（v%@）";
+"settings.updates.status.no_release" = "暫無公開的正式版本。";
+"settings.updates.status.available" = "發現新版本 v%@，點擊「下載新版」開始下載。";
+"settings.updates.status.downloading_pct" = "正在下載 v%@ · %d%% (%@ / %@)";
+"settings.updates.status.downloading_bytes" = "正在下載 v%@ · 已下載 %@";
+"settings.updates.status.downloaded" = "v%@ 下載完成，點擊「重啟安裝」自動解壓並更新";
+"settings.updates.status.installing" = "正在解壓 v%@ 並準備重啟安裝…";
+"settings.updates.saved_path" = "儲存路徑：%@";
+"settings.updates.speed_calculating" = "計算中…";
+"settings.updates.error.archive_missing" = "找不到已下載的安裝套件檔案。";
+"settings.updates.error.extract_failed" = "解壓安裝套件失敗（結束碼 %d）。";
+"settings.updates.error.app_not_found" = "壓縮檔內找不到有效的 .app 應用程式。";
+"settings.updates.error.invalid_target" = "無法定位目前執行中的 .app 安裝路徑。";
+"settings.updates.error.no_version" = "無法從應用程式 Info.plist 讀取目前版本號。";
+"settings.updates.error.check_failed" = "檢查更新失敗：%@";
+"settings.updates.error.download_failed" = "下載失敗：%@";
+"settings.updates.error.install_failed" = "安裝失敗：%@";
+
+/* 設定面板 - 開源專案 */
+"settings.project.title" = "開源倉庫 · GitHub";
+"settings.project.subtitle" = "puppy-ai-project/chu-launch · 按 Esc 關閉設定";
+"settings.project.open" = "打開倉庫";

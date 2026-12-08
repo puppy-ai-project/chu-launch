@@ -1,0 +1,150 @@
+/* 简体中文 (zh-Hans) */
+
+/* 通用 */
+"common.cancel" = "取消";
+"common.done" = "完成";
+"common.create" = "创建";
+"common.unknown" = "未知";
+"common.open" = "打开";
+
+/* 搜索与主界面 */
+"search.apps.placeholder" = "搜索应用";
+"search.folder.placeholder" = "搜索当前目录";
+"search.clear" = "清除搜索";
+"main.more_options" = "更多选项";
+"main.update_notice.title" = "发现新版本";
+"main.update_notice.tooltip" = "发现新版本，点击查看并更新";
+"main.update_notice.a11y" = "发现新版本，打开关于与更新";
+"main.selection.count" = "已选择 %d 个应用";
+"main.selection.hint" = "按住 ⌘ 可选中多个应用";
+"main.selection.hint.a11y" = "按住 Command 可选中多个应用";
+
+/* 更多菜单与主菜单 */
+"menu.settings" = "设置";
+"menu.settings.ellipsis" = "设置…";
+"menu.refresh_apps" = "刷新应用";
+"menu.rescan_apps" = "重新扫描应用";
+"menu.sort" = "排序方式";
+"menu.sort.date_desc" = "添加日期降序";
+"menu.sort.date_asc" = "添加日期升序";
+"menu.sort.name" = "名称";
+"menu.check_updates" = "检查更新";
+"menu.restart_app" = "重启应用";
+"menu.quit_app" = "退出应用";
+"menu.quit_named" = "退出 %@";
+"menu.bg_debug" = "背景调试…";
+
+/* 分组与右键菜单 */
+"folder.default_name" = "新建文件夹";
+"folder.new" = "新建分组";
+"folder.move_group" = "移动分组";
+"folder.move_to" = "移至分组";
+"folder.none" = "无分组";
+"folder.rename" = "重命名分组";
+"folder.dissolve" = "解散分组";
+"folder.dissolve.confirm_button" = "确认解散";
+"folder.dissolve.subtitle" = "输入数字 1 后解散“%@”，应用将移回一级";
+"folder.dissolve.placeholder" = "输入 1 确认解散";
+"folder.rename.subtitle" = "输入新的分组名称，按回车确认";
+"folder.rename.clear" = "清空名称";
+"folder.rename.duplicate" = "已存在名为“%@”的分组";
+"context.reveal_in_finder" = "在访达中显示";
+"context.get_info" = "显示简介";
+"context.quick_look" = "快速查看";
+"context.share" = "共享…";
+
+/* 背景调试 */
+"debug.bg.title" = "背景调试";
+"debug.bg.blur" = "模糊半径";
+"debug.bg.brightness" = "亮度";
+"debug.bg.saturation" = "饱和度";
+"debug.bg.hue" = "色调";
+"debug.bg.overlay" = "背景遮罩透明度";
+
+/* 设置面板 - 框架 */
+"settings.title" = "设置";
+"settings.tab.general" = "通用";
+"settings.tab.appearance" = "外观";
+"settings.tab.shortcuts" = "快捷键";
+"settings.tab.about" = "关于";
+"settings.close" = "关闭设置";
+
+/* 设置面板 - 快捷键 */
+"settings.hotkey.title" = "呼出快捷键";
+"settings.hotkey.subtitle" = "在任意界面按下以显示或隐藏启动器";
+"settings.hotkey.recording_placeholder" = "请按下快捷键…";
+"settings.hotkey.click_to_record" = "点击录制";
+"settings.hotkey.recording_hint" = "请按下新的组合键（如 ⌘F3、⌥Space），按 Esc 取消，按 ⌫ 停用。";
+"settings.hotkey.reset" = "恢复默认快捷键";
+"settings.hotkey.reset.tooltip" = "恢复默认快捷键 (%@)";
+"settings.hotkey.invalid_modifier" = "请搭配 ⌘、⌥ 或 ⌃ 修饰键，或直接使用功能键 F1–F12。";
+"settings.hotkey.status.enabled" = "已启用，在任意界面按下 %@ 即可呼出或隐藏启动器。";
+"settings.hotkey.status.conflict" = "快捷键 %@ 已被系统或其他应用占用，请点击右侧更换。";
+"settings.hotkey.status.disabled" = "已停用全局快捷键，点击右侧输入框重新设置或恢复默认。";
+
+/* 设置面板 - 登录自启 */
+"settings.login.title" = "登录时自动启动";
+"settings.login.subtitle" = "开机后在后台静默待命，随时按快捷键呼出";
+"settings.login.status.failed" = "设置失败：%@";
+"settings.login.status.enabled" = "已开启，下次登录 macOS 时将在后台自动启动。";
+"settings.login.status.disabled" = "未开启，开机后需手动打开 Chu Launchpad。";
+"settings.login.error.no_exec" = "无法定位当前应用可执行文件路径";
+
+/* 设置面板 - Dock */
+"settings.dock.title" = "固定到 Dock";
+"settings.dock.status.checking" = "正在检查…";
+"settings.dock.status.updating" = "正在更新…";
+"settings.dock.status.failed" = "设置失败：%@";
+"settings.dock.status.unreadable" = "无法读取 Dock 状态";
+"settings.dock.status.pinned" = "已固定，点击 Dock 图标可呼出";
+"settings.dock.status.unpinned" = "未固定，可随时开启";
+
+/* 设置面板 - 毛玻璃模糊度 */
+"settings.blur.title" = "背景毛玻璃模糊度";
+"settings.blur.subtitle" = "拖动滑块实时调整壁纸模糊程度";
+"settings.blur.reset" = "恢复默认模糊度";
+"settings.blur.reset.tooltip" = "恢复默认模糊度 (%d)";
+"settings.blur.sharp" = "清晰";
+"settings.blur.soft" = "柔和";
+
+/* 设置面板 - 语言 */
+"settings.language.title" = "显示语言";
+"settings.language.subtitle" = "切换应用界面语言，立即生效";
+
+/* 设置面板 - 关于与更新 */
+"settings.about.tagline" = "轻量、纯粹的 macOS 原生离线应用启动器";
+"settings.updates.title" = "软件更新";
+"settings.updates.subtitle" = "GitHub Releases 正式版";
+"settings.updates.check" = "检查更新";
+"settings.updates.checking_button" = "检查中…";
+"settings.updates.download" = "下载新版";
+"settings.updates.cancel_download" = "取消下载";
+"settings.updates.install_restart" = "重启安装";
+"settings.updates.installing_button" = "安装中…";
+"settings.updates.retry_download" = "重试下载";
+"settings.updates.processing" = "处理中…";
+"settings.updates.reveal_package" = "在访达中显示安装包";
+"settings.updates.status.idle" = "点击“检查更新”查看是否有可用的新版本。";
+"settings.updates.status.checking" = "正在检查更新…";
+"settings.updates.status.up_to_date" = "当前已是最新版本（v%@）";
+"settings.updates.status.no_release" = "暂无公开的正式版本。";
+"settings.updates.status.available" = "发现新版本 v%@，点击“下载新版”开始下载。";
+"settings.updates.status.downloading_pct" = "正在下载 v%@ · %d%% (%@ / %@)";
+"settings.updates.status.downloading_bytes" = "正在下载 v%@ · 已下载 %@";
+"settings.updates.status.downloaded" = "v%@ 下载完成，点击“重启安装”自动解压并更新";
+"settings.updates.status.installing" = "正在解压 v%@ 并准备重启安装…";
+"settings.updates.saved_path" = "保存路径：%@";
+"settings.updates.speed_calculating" = "计算中…";
+"settings.updates.error.archive_missing" = "未找到已下载的安装包文件。";
+"settings.updates.error.extract_failed" = "解压安装包失败（退出码 %d）。";
+"settings.updates.error.app_not_found" = "压缩包内未找到有效的 .app 应用程序。";
+"settings.updates.error.invalid_target" = "无法定位当前正在运行的 .app 安装路径。";
+"settings.updates.error.no_version" = "无法从应用 Info.plist 读取当前版本号。";
+"settings.updates.error.check_failed" = "检查更新失败：%@";
+"settings.updates.error.download_failed" = "下载失败：%@";
+"settings.updates.error.install_failed" = "安装失败：%@";
+
+/* 设置面板 - 开源项目 */
+"settings.project.title" = "开源仓库 · GitHub";
+"settings.project.subtitle" = "puppy-ai-project/chu-launch · 按 Esc 关闭设置";
+"settings.project.open" = "打开仓库";

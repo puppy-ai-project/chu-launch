@@ -115,7 +115,7 @@ struct Layout: Codable, Sendable {
     }
 
     /// 生成不与现有目录名冲突的新目录名称
-    static func nextAvailableFolderName(existingNames: Set<String>, baseName: String = "新建文件夹") -> String {
+    static func nextAvailableFolderName(existingNames: Set<String>, baseName: String = L10n.t("folder.default_name")) -> String {
         if !existingNames.contains(baseName) { return baseName }
         var suffix = 2
         while existingNames.contains("\(baseName) \(suffix)") {

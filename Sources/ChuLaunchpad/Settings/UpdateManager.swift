@@ -53,7 +53,7 @@ enum UpdateFormat {
         } else if clamped > 0 {
             return String(format: "%.0f B/s", clamped)
         } else {
-            return "计算中…"
+            return L10n.t("settings.updates.speed_calculating")
         }
     }
 }
@@ -68,10 +68,10 @@ enum UpdateInstaller {
 
         var errorDescription: String? {
             switch self {
-            case .archiveMissing: return "未找到已下载的安装包文件。"
-            case .extractionFailed(let code): return "解压安装包失败（退出码 \(code)）。"
-            case .appBundleNotFound: return "压缩包内未找到有效的 .app 应用程序。"
-            case .invalidTargetBundle: return "无法定位当前正在运行的 .app 安装路径。"
+            case .archiveMissing: return L10n.t("settings.updates.error.archive_missing")
+            case .extractionFailed(let code): return L10n.f("settings.updates.error.extract_failed", code)
+            case .appBundleNotFound: return L10n.t("settings.updates.error.app_not_found")
+            case .invalidTargetBundle: return L10n.t("settings.updates.error.invalid_target")
             }
         }
     }
@@ -318,7 +318,7 @@ private final class UpdateDownloadSessionDelegate: NSObject, URLSessionDownloadD
                 if let release {
                     guard let current = Bundle.main.object(forInfoDictionaryKey: "CFBundleShortVersionString") as? String,
                           !current.isEmpty else {
-                        state = .failed(message: "无法从应用 Info.plist 读取当前版本号。", retryURL: nil, retryVersion: nil)
+                        state = .failed(message: L10n.t("settings.updates.error.no_version"), retryURL: nil, retryVersion: nil)
                         return
                     }
                     if release.version.compare(current, options: .numeric) == .orderedDescending {
@@ -330,7 +330,7 @@ private final class UpdateDownloadSessionDelegate: NSObject, URLSessionDownloadD
                     state = .noRelease
                 }
             } catch {
-                state = .failed(message: "检查更新失败：\(error.localizedDescription)", retryURL: nil, retryVersion: nil)
+                state = .failed(message: L10n.f("settings.updates.error.check_failed", error.localizedDescription), retryURL: nil, retryVersion: nil)
             }
         }
     }
@@ -376,7 +376,7 @@ private final class UpdateDownloadSessionDelegate: NSObject, URLSessionDownloadD
                         self.state = .available(version: targetVersion, downloadURL: targetURL)
                     } else {
                         self.state = .failed(
-                            message: "下载失败：\(error.localizedDescription)",
+                            message: L10n.f("settings.updates.error.download_failed", error.localizedDescription),
                             retryURL: targetURL,
                             retryVersion: targetVersion
                         )
@@ -442,7 +442,7 @@ private final class UpdateDownloadSessionDelegate: NSObject, URLSessionDownloadD
             } catch {
                 try? FileManager.default.removeItem(at: extractDir)
                 state = .failed(
-                    message: "安装失败：\(error.localizedDescription)",
+                    message: L10n.f("settings.updates.error.install_failed", error.localizedDescription),
                     retryURL: nil,
                     retryVersion: nil
                 )

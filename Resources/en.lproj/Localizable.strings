@@ -1,0 +1,150 @@
+/* English (en) */
+
+/* Common */
+"common.cancel" = "Cancel";
+"common.done" = "Done";
+"common.create" = "Create";
+"common.unknown" = "Unknown";
+"common.open" = "Open";
+
+/* Search & Main UI */
+"search.apps.placeholder" = "Search Apps";
+"search.folder.placeholder" = "Search Folder";
+"search.clear" = "Clear Search";
+"main.more_options" = "More Options";
+"main.update_notice.title" = "Update Available";
+"main.update_notice.tooltip" = "New version available, click to view and update";
+"main.update_notice.a11y" = "New version available, open About & Updates";
+"main.selection.count" = "%d selected";
+"main.selection.hint" = "Hold ⌘ to select multiple apps";
+"main.selection.hint.a11y" = "Hold Command to select multiple apps";
+
+/* More Menu & Main Menu */
+"menu.settings" = "Settings";
+"menu.settings.ellipsis" = "Settings…";
+"menu.refresh_apps" = "Refresh Apps";
+"menu.rescan_apps" = "Rescan Apps";
+"menu.sort" = "Sort By";
+"menu.sort.date_desc" = "Date Added (Newest)";
+"menu.sort.date_asc" = "Date Added (Oldest)";
+"menu.sort.name" = "Name";
+"menu.check_updates" = "Check for Updates";
+"menu.restart_app" = "Restart App";
+"menu.quit_app" = "Quit";
+"menu.quit_named" = "Quit %@";
+"menu.bg_debug" = "Background Debug…";
+
+/* Folders & Context Menu */
+"folder.default_name" = "New Folder";
+"folder.new" = "New Group";
+"folder.move_group" = "Move Group";
+"folder.move_to" = "Move to Group";
+"folder.none" = "Ungrouped";
+"folder.rename" = "Rename Group";
+"folder.dissolve" = "Ungroup";
+"folder.dissolve.confirm_button" = "Confirm";
+"folder.dissolve.subtitle" = "Enter 1 to ungroup \"%@\" and move apps out";
+"folder.dissolve.placeholder" = "Enter 1 to confirm";
+"folder.rename.subtitle" = "Enter a new group name and press Return";
+"folder.rename.clear" = "Clear Name";
+"folder.rename.duplicate" = "A group named \"%@\" already exists";
+"context.reveal_in_finder" = "Show in Finder";
+"context.get_info" = "Get Info";
+"context.quick_look" = "Quick Look";
+"context.share" = "Share…";
+
+/* Background Debug */
+"debug.bg.title" = "Background Debug";
+"debug.bg.blur" = "Blur Radius";
+"debug.bg.brightness" = "Brightness";
+"debug.bg.saturation" = "Saturation";
+"debug.bg.hue" = "Hue";
+"debug.bg.overlay" = "Overlay Opacity";
+
+/* Settings Panel - Chrome */
+"settings.title" = "Settings";
+"settings.tab.general" = "General";
+"settings.tab.appearance" = "Appearance";
+"settings.tab.shortcuts" = "Shortcuts";
+"settings.tab.about" = "About";
+"settings.close" = "Close Settings";
+
+/* Settings Panel - Hotkey */
+"settings.hotkey.title" = "Global Shortcut";
+"settings.hotkey.subtitle" = "Press anywhere to show or hide the launcher";
+"settings.hotkey.recording_placeholder" = "Press keys…";
+"settings.hotkey.click_to_record" = "Click to Record";
+"settings.hotkey.recording_hint" = "Press a new shortcut (e.g. ⌘F3, ⌥Space). Esc to cancel, ⌫ to disable.";
+"settings.hotkey.reset" = "Reset Default Shortcut";
+"settings.hotkey.reset.tooltip" = "Reset to default (%@)";
+"settings.hotkey.invalid_modifier" = "Use ⌘, ⌥, or ⌃ with a key, or a function key (F1–F12).";
+"settings.hotkey.status.enabled" = "Active. Press %@ anywhere to toggle the launcher.";
+"settings.hotkey.status.conflict" = "%@ is already used by macOS or another app. Click on the right to change.";
+"settings.hotkey.status.disabled" = "Global shortcut disabled. Click on the right to record or reset.";
+
+/* Settings Panel - Launch at Login */
+"settings.login.title" = "Launch at Login";
+"settings.login.subtitle" = "Stay ready silently in the background after login";
+"settings.login.status.failed" = "Failed: %@";
+"settings.login.status.enabled" = "Enabled. Starts automatically in the background at next login.";
+"settings.login.status.disabled" = "Disabled. Open Chu Launchpad manually after startup.";
+"settings.login.error.no_exec" = "Unable to locate the app executable path";
+
+/* Settings Panel - Dock */
+"settings.dock.title" = "Pin to Dock";
+"settings.dock.status.checking" = "Checking…";
+"settings.dock.status.updating" = "Updating…";
+"settings.dock.status.failed" = "Failed: %@";
+"settings.dock.status.unreadable" = "Unable to read Dock status";
+"settings.dock.status.pinned" = "Pinned. Click the Dock icon to toggle";
+"settings.dock.status.unpinned" = "Not pinned. Turn on anytime";
+
+/* Settings Panel - Blur Radius */
+"settings.blur.title" = "Background Blur";
+"settings.blur.subtitle" = "Drag the slider to adjust frosted glass blur live";
+"settings.blur.reset" = "Reset Default Blur";
+"settings.blur.reset.tooltip" = "Reset to default (%d)";
+"settings.blur.sharp" = "Sharp";
+"settings.blur.soft" = "Soft";
+
+/* Settings Panel - Language */
+"settings.language.title" = "Language";
+"settings.language.subtitle" = "Switch interface language immediately";
+
+/* Settings Panel - About & Updates */
+"settings.about.tagline" = "Lightweight, native offline app launcher for macOS";
+"settings.updates.title" = "Software Update";
+"settings.updates.subtitle" = "GitHub Releases";
+"settings.updates.check" = "Check";
+"settings.updates.checking_button" = "Checking…";
+"settings.updates.download" = "Download";
+"settings.updates.cancel_download" = "Cancel";
+"settings.updates.install_restart" = "Install";
+"settings.updates.installing_button" = "Installing…";
+"settings.updates.retry_download" = "Retry";
+"settings.updates.processing" = "Working…";
+"settings.updates.reveal_package" = "Show Package in Finder";
+"settings.updates.status.idle" = "Click \"Check\" to look for a newer release.";
+"settings.updates.status.checking" = "Checking for updates…";
+"settings.updates.status.up_to_date" = "You're up to date (v%@)";
+"settings.updates.status.no_release" = "No public releases available yet.";
+"settings.updates.status.available" = "Version v%@ is available. Click \"Download\" to start.";
+"settings.updates.status.downloading_pct" = "Downloading v%@ · %d%% (%@ / %@)";
+"settings.updates.status.downloading_bytes" = "Downloading v%@ · %@ downloaded";
+"settings.updates.status.downloaded" = "v%@ downloaded. Click \"Install\" to extract and relaunch.";
+"settings.updates.status.installing" = "Extracting v%@ and preparing to relaunch…";
+"settings.updates.saved_path" = "Saved to: %@";
+"settings.updates.speed_calculating" = "Calculating…";
+"settings.updates.error.archive_missing" = "Downloaded update archive not found.";
+"settings.updates.error.extract_failed" = "Failed to extract update archive (exit code %d).";
+"settings.updates.error.app_not_found" = "No valid .app bundle found inside the archive.";
+"settings.updates.error.invalid_target" = "Unable to locate the running .app bundle path.";
+"settings.updates.error.no_version" = "Unable to read the current version from Info.plist.";
+"settings.updates.error.check_failed" = "Update check failed: %@";
+"settings.updates.error.download_failed" = "Download failed: %@";
+"settings.updates.error.install_failed" = "Installation failed: %@";
+
+/* Settings Panel - Project */
+"settings.project.title" = "Open Source · GitHub";
+"settings.project.subtitle" = "puppy-ai-project/chu-launch · Press Esc to close";
+"settings.project.open" = "Open Repo";

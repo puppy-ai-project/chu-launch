@@ -93,4 +93,10 @@ cp "$APP/Contents/Info.plist" "$AGENT/Contents/Info.plist"
 /usr/libexec/PlistBuddy -c "Set :CFBundleDisplayName $APP_DISPLAY_NAME" "$AGENT/Contents/Info.plist"
 /usr/libexec/PlistBuddy -c 'Set :LSUIElement true' "$AGENT/Contents/Info.plist"
 cp "$APP/Contents/Resources/AppIcon.icns" "$AGENT/Contents/Resources/"
+for lproj in Resources/*.lproj; do
+    if [ -d "$lproj" ]; then
+        cp -R "$lproj" "$APP/Contents/Resources/"
+        cp -R "$lproj" "$AGENT/Contents/Resources/"
+    fi
+done
 printf 'Built %s\n' "$APP"

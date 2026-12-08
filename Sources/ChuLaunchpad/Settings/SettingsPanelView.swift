@@ -5,6 +5,8 @@ import QuartzCore
 // MARK: - 设置面板标签页
 enum SettingsTab {
     case general
+    case appearance
+    case shortcuts
     case about
 }
 
@@ -189,7 +191,7 @@ enum SettingsTab {
         didSet { updateAppearanceColors() }
     }
     var defaultTitle: String
-    var loadingTitle: String = "检查中…"
+    var loadingTitle: String = L10n.t("settings.updates.checking_button")
     var onTap: (() -> Void)?
 
     init(frame: NSRect, style: Style, title: String = "", symbolName: String? = nil, accessibilityLabel: String? = nil, pointSize: CGFloat = 11) {
@@ -220,7 +222,7 @@ enum SettingsTab {
 
     required init?(coder: NSCoder) { fatalError("init(coder:) has not been implemented") }
 
-    func configure(style newStyle: Style, title: String, loading: Bool = false, loadingText: String = "检查中…") {
+    func configure(style newStyle: Style, title: String, loading: Bool = false, loadingText: String = L10n.t("settings.updates.checking_button")) {
         style = newStyle
         defaultTitle = title
         loadingTitle = loadingText
@@ -575,7 +577,7 @@ enum SettingsTab {
         if isRecording {
             stackView.isHidden = true
             promptLabel.isHidden = false
-            promptLabel.stringValue = "请按下快捷键…"
+            promptLabel.stringValue = L10n.t("settings.hotkey.recording_placeholder")
         } else if let hotKey {
             stackView.isHidden = false
             promptLabel.isHidden = true
@@ -587,7 +589,7 @@ enum SettingsTab {
         } else {
             stackView.isHidden = true
             promptLabel.isHidden = false
-            promptLabel.stringValue = "点击录制"
+            promptLabel.stringValue = L10n.t("settings.hotkey.click_to_record")
         }
 
         needsLayout = true
@@ -792,12 +794,16 @@ enum SettingsTab {
     private let borderOverlay = PassthroughBorderView()
 
     private let generalTabButton: SidebarTabButton
+    private let appearanceTabButton: SidebarTabButton
+    private let shortcutsTabButton: SidebarTabButton
     private let aboutTabButton: SidebarTabButton
     private let headerTitleLabel = NSTextField(labelWithString: "")
     private let closeButton: SettingsActionButton
 
-    // MARK: 通用页组件
+    // MARK: 通用 / 外观 / 快捷键页组件
     private let generalPage = FlippedView()
+    private let appearancePage = FlippedView()
+    private let shortcutsPage = FlippedView()
     private let hotKeyCard = FlippedView()
     private let hotKeyDivider = NSView()
     private let hotKeyRecorder = HotKeyRecorderControl(frame: NSRect(x: 258, y: 24, width: 132, height: 32))
@@ -812,11 +818,13 @@ enum SettingsTab {
     private let loginStatusLabel = NSTextField(wrappingLabelWithString: "")
     private let dockCard = FlippedView()
     private let dockSwitch = NSSwitch()
-    private let dockStatusLabel = NSTextField(labelWithString: "正在检查…")
+    private let dockStatusLabel = NSTextField(labelWithString: L10n.t("settings.dock.status.checking"))
     private let blurCard = FlippedView()
     private let blurSlider = NSSlider(value: ChuBackgroundStyle.defaultBlurRadius, minValue: 0, maxValue: 100, target: nil, action: nil)
     private let blurValueLabel = NSTextField(labelWithString: "\(Int(ChuBackgroundStyle.defaultBlurRadius))")
     private let resetBlurButton: SettingsActionButton
+    private let languageCard = FlippedView()
+    private let languagePopup = NSPopUpButton(frame: .zero, pullsDown: false)
 
     // MARK: 关于页组件
     private let aboutPage = FlippedView()
@@ -865,6 +873,7 @@ enum SettingsTab {
     var onLaunchAtLoginChanged: ((Bool) -> Void)?
     var onDockPinChanged: ((Bool) -> Void)?
     var onBlurRadiusChanged: ((Double) -> Void)?
+    var onLanguageChanged: ((AppLanguage) -> Void)?
     var onAboutSelected: (() -> Void)?
 
     private var dragStartMouseInParent: NSPoint?
@@ -873,16 +882,34 @@ enum SettingsTab {
     override init(frame: NSRect) {
         self.generalTabButton = SidebarTabButton(
             frame: NSRect(x: 12, y: 62, width: 168, height: 36),
-            title: "通用",
+            title: L10n.t("settings.tab.general"),
             symbolName: "gearshape.fill",
             badgeColors: [
                 NSColor(srgbRed: 0.49, green: 0.53, blue: 0.60, alpha: 1),
                 NSColor(srgbRed: 0.35, green: 0.38, blue: 0.45, alpha: 1)
             ]
         )
-        self.aboutTabButton = SidebarTabButton(
+        self.appearanceTabButton = SidebarTabButton(
             frame: NSRect(x: 12, y: 104, width: 168, height: 36),
-            title: "关于",
+            title: L10n.t("settings.tab.appearance"),
+            symbolName: "paintbrush.fill",
+            badgeColors: [
+                NSColor(srgbRed: 0.25, green: 0.68, blue: 0.96, alpha: 1),
+                NSColor(srgbRed: 0.42, green: 0.45, blue: 0.96, alpha: 1)
+            ]
+        )
+        self.shortcutsTabButton = SidebarTabButton(
+            frame: NSRect(x: 12, y: 146, width: 168, height: 36),
+            title: L10n.t("settings.tab.shortcuts"),
+            symbolName: "command",
+            badgeColors: [
+                NSColor(srgbRed: 0.45, green: 0.42, blue: 0.96, alpha: 1),
+                NSColor(srgbRed: 0.30, green: 0.48, blue: 0.96, alpha: 1)
+            ]
+        )
+        self.aboutTabButton = SidebarTabButton(
+            frame: NSRect(x: 12, y: 188, width: 168, height: 36),
+            title: L10n.t("settings.tab.about"),
             symbolName: "info",
             badgeColors: [
                 NSColor(srgbRed: 0.22, green: 0.74, blue: 0.97, alpha: 1),
@@ -893,38 +920,38 @@ enum SettingsTab {
             frame: NSRect(x: 396, y: 26, width: 28, height: 28),
             style: .circleIcon,
             symbolName: "arrow.counterclockwise",
-            accessibilityLabel: "恢复默认快捷键",
+            accessibilityLabel: L10n.t("settings.hotkey.reset"),
             pointSize: 11.5
         )
         self.resetBlurButton = SettingsActionButton(
             frame: NSRect(x: 396, y: 20, width: 28, height: 28),
             style: .circleIcon,
             symbolName: "arrow.counterclockwise",
-            accessibilityLabel: "恢复默认模糊度",
+            accessibilityLabel: L10n.t("settings.blur.reset"),
             pointSize: 11.5
         )
         self.checkButton = SettingsActionButton(
             frame: NSRect(x: 334, y: 20, width: 88, height: 30),
             style: .primary,
-            title: "检查更新"
+            title: L10n.t("settings.updates.check")
         )
         self.primaryActionButton = SettingsActionButton(
             frame: NSRect(x: 338, y: 20, width: 84, height: 30),
             style: .primary,
-            title: "下载新版"
+            title: L10n.t("settings.updates.download")
         )
         self.revealFileButton = SettingsActionButton(
             frame: NSRect(x: 372, y: 7, width: 26, height: 26),
             style: .circleIcon,
             symbolName: "folder",
-            accessibilityLabel: "在访达中显示安装包",
+            accessibilityLabel: L10n.t("settings.updates.reveal_package"),
             pointSize: 11
         )
         self.closeButton = SettingsActionButton(
             frame: NSRect(x: 440, y: 15, width: 28, height: 28),
             style: .circleIcon,
             symbolName: "xmark",
-            accessibilityLabel: "关闭设置",
+            accessibilityLabel: L10n.t("settings.close"),
             pointSize: 11
         )
         super.init(frame: frame)
@@ -978,11 +1005,15 @@ enum SettingsTab {
         sidebarDivider.wantsLayer = true
         shellView.addSubview(sidebarDivider)
 
-        makeLabel("设置", x: 22, y: 18, size: 18, weight: .bold, color: .labelColor, in: sidebarView)
+        makeLabel(L10n.t("settings.title"), x: 22, y: 18, size: 18, weight: .bold, color: .labelColor, in: sidebarView)
 
         generalTabButton.onSelect = { [weak self] in self?.selectTab(.general) }
+        appearanceTabButton.onSelect = { [weak self] in self?.selectTab(.appearance) }
+        shortcutsTabButton.onSelect = { [weak self] in self?.selectTab(.shortcuts) }
         aboutTabButton.onSelect = { [weak self] in self?.selectTab(.about) }
         sidebarView.addSubview(generalTabButton)
+        sidebarView.addSubview(appearanceTabButton)
+        sidebarView.addSubview(shortcutsTabButton)
         sidebarView.addSubview(aboutTabButton)
 
         makeLabel(DockPin.appDisplayName, x: 22, y: bounds.height - 34, size: 11, weight: .medium, color: .tertiaryLabelColor, in: sidebarView)
@@ -1004,11 +1035,17 @@ enum SettingsTab {
 
         let pageFrame = NSRect(x: 0, y: 58, width: contentArea.bounds.width, height: contentArea.bounds.height - 58)
         generalPage.frame = pageFrame
+        appearancePage.frame = pageFrame
+        shortcutsPage.frame = pageFrame
         aboutPage.frame = pageFrame
         contentArea.addSubview(generalPage)
+        contentArea.addSubview(appearancePage)
+        contentArea.addSubview(shortcutsPage)
         contentArea.addSubview(aboutPage)
 
         setupGeneralPage()
+        setupAppearancePage()
+        setupShortcutsPage()
         setupAboutPage()
 
         // 最外层玻璃内描边（穿透点击）
@@ -1020,72 +1057,10 @@ enum SettingsTab {
         shellView.addSubview(borderOverlay)
     }
 
-    // MARK: - 构建“通用”页面
+    // MARK: - 构建“通用”页面（系统集成与基础偏好）
     private func setupGeneralPage() {
-        // 卡片 1：呼出快捷键
-        hotKeyCard.frame = NSRect(x: 24, y: 4, width: 440, height: 152)
-        hotKeyCard.wantsLayer = true
-        hotKeyCard.layer?.cornerRadius = 14
-        hotKeyCard.layer?.borderWidth = 1
-        generalPage.addSubview(hotKeyCard)
-
-        let hotKeyBadge = GradientBadgeView(
-            frame: NSRect(x: 18, y: 24, width: 32, height: 32),
-            symbolName: "command",
-            symbolPointSize: 14,
-            colors: [
-                NSColor(srgbRed: 0.45, green: 0.42, blue: 0.96, alpha: 1),
-                NSColor(srgbRed: 0.30, green: 0.48, blue: 0.96, alpha: 1)
-            ],
-            cornerRadius: 8
-        )
-        hotKeyCard.addSubview(hotKeyBadge)
-
-        makeLabel("呼出快捷键", x: 62, y: 21, size: 14.5, weight: .semibold, color: .labelColor, in: hotKeyCard)
-        makeLabel("在任意界面按下以显示或隐藏启动器", x: 62, y: 42, size: 11.5, weight: .regular, color: .tertiaryLabelColor, in: hotKeyCard)
-
-        hotKeyRecorder.onToggleRecording = { [weak self] recording in
-            guard let self else { return }
-            self.onRecordingStateChanged?(recording)
-            if recording {
-                self.renderHotKeyStatus(
-                    icon: "record.circle",
-                    color: .controlAccentColor,
-                    text: "请按下新的组合键（如 ⌘F3、⌥Space），按 Esc 取消，按 ⌫ 停用。",
-                    emphasized: true
-                )
-            } else {
-                self.setHotKeyStatus(self.lastHotKeyStatus)
-            }
-        }
-        hotKeyCard.addSubview(hotKeyRecorder)
-
-        resetHotKeyButton.toolTip = "恢复默认快捷键 (\(LaunchHotKey.defaultHotKey.displayString))"
-        resetHotKeyButton.onTap = { [weak self] in
-            guard let self else { return }
-            self.cancelHotKeyRecording()
-            self.onHotKeyChanged?(.defaultHotKey)
-        }
-        hotKeyCard.addSubview(resetHotKeyButton)
-
-        hotKeyDivider.frame = NSRect(x: 18, y: 80, width: 404, height: 1)
-        hotKeyDivider.wantsLayer = true
-        hotKeyCard.addSubview(hotKeyDivider)
-
-        hotKeyStatusIcon.frame = NSRect(x: 18, y: 108, width: 16, height: 16)
-        hotKeyStatusIcon.imageAlignment = .alignCenter
-        hotKeyStatusIcon.imageScaling = .scaleProportionallyDown
-        hotKeyCard.addSubview(hotKeyStatusIcon)
-
-        hotKeyStatusLabel.font = .systemFont(ofSize: 12.5, weight: .regular)
-        hotKeyStatusLabel.textColor = .secondaryLabelColor
-        hotKeyStatusLabel.maximumNumberOfLines = 2
-        hotKeyStatusLabel.lineBreakMode = .byWordWrapping
-        hotKeyStatusLabel.frame = NSRect(x: 42, y: 98, width: 380, height: 38)
-        hotKeyCard.addSubview(hotKeyStatusLabel)
-
-        // 卡片 2：登录时自动启动
-        loginCard.frame = NSRect(x: 24, y: 170, width: 440, height: 142)
+        // 卡片 1：登录时自动启动
+        loginCard.frame = NSRect(x: 24, y: 4, width: 440, height: 142)
         loginCard.wantsLayer = true
         loginCard.layer?.cornerRadius = 14
         loginCard.layer?.borderWidth = 1
@@ -1103,8 +1078,8 @@ enum SettingsTab {
         )
         loginCard.addSubview(loginBadge)
 
-        makeLabel("登录时自动启动", x: 62, y: 21, size: 14.5, weight: .semibold, color: .labelColor, in: loginCard)
-        makeLabel("开机后在后台静默待命，随时按快捷键呼出", x: 62, y: 42, size: 11.5, weight: .regular, color: .tertiaryLabelColor, in: loginCard)
+        makeLabel(L10n.t("settings.login.title"), x: 62, y: 21, size: 14.5, weight: .semibold, color: .labelColor, in: loginCard)
+        makeLabel(L10n.t("settings.login.subtitle"), x: 62, y: 42, size: 11.5, weight: .regular, color: .tertiaryLabelColor, in: loginCard)
 
         loginSwitch.controlSize = .regular
         loginSwitch.target = self
@@ -1134,14 +1109,15 @@ enum SettingsTab {
         loginStatusLabel.frame = NSRect(x: 42, y: 92, width: 380, height: 38)
         loginCard.addSubview(loginStatusLabel)
 
-        dockCard.frame = NSRect(x: 24, y: 326, width: 440, height: 72)
+        // 卡片 2：固定到 Dock
+        dockCard.frame = NSRect(x: 24, y: 160, width: 440, height: 72)
         dockCard.wantsLayer = true
         dockCard.layer?.cornerRadius = 14
         dockCard.layer?.borderWidth = 1
         generalPage.addSubview(dockCard)
         let badge = GradientBadgeView(frame: NSRect(x: 18, y: 20, width: 32, height: 32), symbolName: "dock.rectangle", symbolPointSize: 14, colors: [.systemBlue, .systemIndigo], cornerRadius: 8)
         dockCard.addSubview(badge)
-        makeLabel("固定到 Dock", x: 62, y: 15, size: 14.5, weight: .semibold, color: .labelColor, in: dockCard)
+        makeLabel(L10n.t("settings.dock.title"), x: 62, y: 15, size: 14.5, weight: .semibold, color: .labelColor, in: dockCard)
         dockStatusLabel.font = .systemFont(ofSize: 11.5)
         dockStatusLabel.textColor = .tertiaryLabelColor
         dockStatusLabel.lineBreakMode = .byTruncatingTail
@@ -1155,12 +1131,49 @@ enum SettingsTab {
         dockSwitch.isEnabled = false
         dockCard.addSubview(dockSwitch)
 
-        // 卡片 4：背景毛玻璃模糊度
-        blurCard.frame = NSRect(x: 24, y: 412, width: 440, height: 96)
+        // 卡片 3：显示语言
+        languageCard.frame = NSRect(x: 24, y: 246, width: 440, height: 72)
+        languageCard.wantsLayer = true
+        languageCard.layer?.cornerRadius = 14
+        languageCard.layer?.borderWidth = 1
+        generalPage.addSubview(languageCard)
+
+        let langBadge = GradientBadgeView(
+            frame: NSRect(x: 18, y: 20, width: 32, height: 32),
+            symbolName: "globe",
+            symbolPointSize: 14.5,
+            colors: [
+                NSColor(srgbRed: 0.36, green: 0.50, blue: 0.98, alpha: 1),
+                NSColor(srgbRed: 0.56, green: 0.36, blue: 0.96, alpha: 1)
+            ],
+            cornerRadius: 8
+        )
+        languageCard.addSubview(langBadge)
+
+        makeLabel(L10n.t("settings.language.title"), x: 62, y: 15, size: 14.5, weight: .semibold, color: .labelColor, in: languageCard)
+        makeLabel(L10n.t("settings.language.subtitle"), x: 62, y: 39, size: 11.5, weight: .regular, color: .tertiaryLabelColor, in: languageCard)
+
+        languagePopup.removeAllItems()
+        for lang in AppLanguage.allCases {
+            languagePopup.addItem(withTitle: lang.displayName)
+            languagePopup.lastItem?.representedObject = lang.rawValue
+        }
+        languagePopup.controlSize = .regular
+        languagePopup.target = self
+        languagePopup.action = #selector(languagePopupChanged(_:))
+        languagePopup.frame = NSRect(x: 304, y: 23, width: 120, height: 26)
+        languageCard.addSubview(languagePopup)
+        setLanguage(L10n.currentLanguage)
+    }
+
+    // MARK: - 构建“外观”页面
+    private func setupAppearancePage() {
+        // 卡片 1：背景毛玻璃模糊度
+        blurCard.frame = NSRect(x: 24, y: 4, width: 440, height: 96)
         blurCard.wantsLayer = true
         blurCard.layer?.cornerRadius = 14
         blurCard.layer?.borderWidth = 1
-        generalPage.addSubview(blurCard)
+        appearancePage.addSubview(blurCard)
 
         let blurBadge = GradientBadgeView(
             frame: NSRect(x: 18, y: 18, width: 32, height: 32),
@@ -1174,8 +1187,8 @@ enum SettingsTab {
         )
         blurCard.addSubview(blurBadge)
 
-        makeLabel("背景毛玻璃模糊度", x: 62, y: 15, size: 14.5, weight: .semibold, color: .labelColor, in: blurCard)
-        makeLabel("拖动滑块实时调整壁纸模糊程度", x: 62, y: 36, size: 11.5, weight: .regular, color: .tertiaryLabelColor, in: blurCard)
+        makeLabel(L10n.t("settings.blur.title"), x: 62, y: 15, size: 14.5, weight: .semibold, color: .labelColor, in: blurCard)
+        makeLabel(L10n.t("settings.blur.subtitle"), x: 62, y: 36, size: 11.5, weight: .regular, color: .tertiaryLabelColor, in: blurCard)
 
         blurValueLabel.font = .monospacedDigitSystemFont(ofSize: 13, weight: .semibold)
         blurValueLabel.textColor = .secondaryLabelColor
@@ -1183,7 +1196,7 @@ enum SettingsTab {
         blurValueLabel.frame = NSRect(x: 342, y: 25, width: 46, height: 18)
         blurCard.addSubview(blurValueLabel)
 
-        resetBlurButton.toolTip = "恢复默认模糊度 (\(Int(ChuBackgroundStyle.defaultBlurRadius)))"
+        resetBlurButton.toolTip = L10n.f("settings.blur.reset.tooltip", Int(ChuBackgroundStyle.defaultBlurRadius))
         resetBlurButton.onTap = { [weak self] in
             guard let self else { return }
             let defaultRadius = ChuBackgroundStyle.defaultBlurRadius
@@ -1192,10 +1205,10 @@ enum SettingsTab {
         }
         blurCard.addSubview(resetBlurButton)
 
-        makeLabel("清晰", x: 18, y: 65, size: 11, weight: .regular, color: .tertiaryLabelColor, in: blurCard)
-        let softLabel = makeLabel("柔和", x: 396, y: 65, size: 11, weight: .regular, color: .tertiaryLabelColor, in: blurCard)
+        makeLabel(L10n.t("settings.blur.sharp"), x: 18, y: 65, size: 11, weight: .regular, color: .tertiaryLabelColor, in: blurCard)
+        let softLabel = makeLabel(L10n.t("settings.blur.soft"), x: 396, y: 65, size: 11, weight: .regular, color: .tertiaryLabelColor, in: blurCard)
         softLabel.alignment = .right
-        softLabel.frame = NSRect(x: 394, y: 65, width: 30, height: 16)
+        softLabel.frame = NSRect(x: 390, y: 65, width: 34, height: 16)
 
         blurSlider.minValue = 0
         blurSlider.maxValue = 100
@@ -1203,8 +1216,73 @@ enum SettingsTab {
         blurSlider.controlSize = .small
         blurSlider.target = self
         blurSlider.action = #selector(blurSliderChanged)
-        blurSlider.frame = NSRect(x: 52, y: 60, width: 336, height: 24)
+        blurSlider.frame = NSRect(x: 56, y: 60, width: 328, height: 24)
         blurCard.addSubview(blurSlider)
+    }
+
+    // MARK: - 构建“快捷键”页面
+    private func setupShortcutsPage() {
+        // 卡片 1：呼出快捷键
+        hotKeyCard.frame = NSRect(x: 24, y: 4, width: 440, height: 152)
+        hotKeyCard.wantsLayer = true
+        hotKeyCard.layer?.cornerRadius = 14
+        hotKeyCard.layer?.borderWidth = 1
+        shortcutsPage.addSubview(hotKeyCard)
+
+        let hotKeyBadge = GradientBadgeView(
+            frame: NSRect(x: 18, y: 24, width: 32, height: 32),
+            symbolName: "command",
+            symbolPointSize: 14,
+            colors: [
+                NSColor(srgbRed: 0.45, green: 0.42, blue: 0.96, alpha: 1),
+                NSColor(srgbRed: 0.30, green: 0.48, blue: 0.96, alpha: 1)
+            ],
+            cornerRadius: 8
+        )
+        hotKeyCard.addSubview(hotKeyBadge)
+
+        makeLabel(L10n.t("settings.hotkey.title"), x: 62, y: 21, size: 14.5, weight: .semibold, color: .labelColor, in: hotKeyCard)
+        makeLabel(L10n.t("settings.hotkey.subtitle"), x: 62, y: 42, size: 11.5, weight: .regular, color: .tertiaryLabelColor, in: hotKeyCard)
+
+        hotKeyRecorder.onToggleRecording = { [weak self] recording in
+            guard let self else { return }
+            self.onRecordingStateChanged?(recording)
+            if recording {
+                self.renderHotKeyStatus(
+                    icon: "record.circle",
+                    color: .controlAccentColor,
+                    text: L10n.t("settings.hotkey.recording_hint"),
+                    emphasized: true
+                )
+            } else {
+                self.setHotKeyStatus(self.lastHotKeyStatus)
+            }
+        }
+        hotKeyCard.addSubview(hotKeyRecorder)
+
+        resetHotKeyButton.toolTip = L10n.f("settings.hotkey.reset.tooltip", LaunchHotKey.defaultHotKey.displayString)
+        resetHotKeyButton.onTap = { [weak self] in
+            guard let self else { return }
+            self.cancelHotKeyRecording()
+            self.onHotKeyChanged?(.defaultHotKey)
+        }
+        hotKeyCard.addSubview(resetHotKeyButton)
+
+        hotKeyDivider.frame = NSRect(x: 18, y: 80, width: 404, height: 1)
+        hotKeyDivider.wantsLayer = true
+        hotKeyCard.addSubview(hotKeyDivider)
+
+        hotKeyStatusIcon.frame = NSRect(x: 18, y: 108, width: 16, height: 16)
+        hotKeyStatusIcon.imageAlignment = .alignCenter
+        hotKeyStatusIcon.imageScaling = .scaleProportionallyDown
+        hotKeyCard.addSubview(hotKeyStatusIcon)
+
+        hotKeyStatusLabel.font = .systemFont(ofSize: 12.5, weight: .regular)
+        hotKeyStatusLabel.textColor = .secondaryLabelColor
+        hotKeyStatusLabel.maximumNumberOfLines = 2
+        hotKeyStatusLabel.lineBreakMode = .byWordWrapping
+        hotKeyStatusLabel.frame = NSRect(x: 42, y: 98, width: 380, height: 38)
+        hotKeyCard.addSubview(hotKeyStatusLabel)
     }
 
     // MARK: - 构建“关于”页面
@@ -1233,7 +1311,7 @@ enum SettingsTab {
         let titleField = makeLabel(DockPin.appDisplayName, x: 90, y: 20, size: 18, weight: .bold, color: .labelColor, in: productCard)
 
         // 版本号胶囊徽章（与主标题垂直中心对齐）
-        versionBadgeLabel.stringValue = version.map { "v\($0)" } ?? "未知"
+        versionBadgeLabel.stringValue = version.map { "v\($0)" } ?? L10n.t("common.unknown")
         versionBadgeLabel.font = .monospacedDigitSystemFont(ofSize: 11, weight: .semibold)
         versionBadgeLabel.sizeToFit()
         let badgeWidth = ceil(versionBadgeLabel.frame.width) + 14
@@ -1247,7 +1325,7 @@ enum SettingsTab {
         versionBadge.addSubview(versionBadgeLabel)
         productCard.addSubview(versionBadge)
 
-        makeLabel("轻量、纯粹的 macOS 原生离线应用启动器", x: 90, y: 50, size: 12.5, weight: .regular, color: .secondaryLabelColor, in: productCard)
+        makeLabel(L10n.t("settings.about.tagline"), x: 90, y: 50, size: 12.5, weight: .regular, color: .secondaryLabelColor, in: productCard)
 
         // 卡片 2 - 软件更新卡（按状态自适应高度：常规态紧凑，下载中/完成平滑展开）
         updatesCard.frame = NSRect(x: 24, y: 108, width: 440, height: 120)
@@ -1268,8 +1346,8 @@ enum SettingsTab {
         )
         updatesCard.addSubview(updateIconBadge)
 
-        makeLabel("软件更新", x: 62, y: 16, size: 14.5, weight: .semibold, color: .labelColor, in: updatesCard)
-        makeLabel("GitHub Releases 正式版", x: 62, y: 37, size: 11.5, weight: .regular, color: .tertiaryLabelColor, in: updatesCard)
+        makeLabel(L10n.t("settings.updates.title"), x: 62, y: 16, size: 14.5, weight: .semibold, color: .labelColor, in: updatesCard)
+        makeLabel(L10n.t("settings.updates.subtitle"), x: 62, y: 37, size: 11.5, weight: .regular, color: .tertiaryLabelColor, in: updatesCard)
 
         checkButton.onTap = { [weak self] in
             self?.onCheckUpdates?()
@@ -1340,7 +1418,7 @@ enum SettingsTab {
         savedPathLabel.frame = NSRect(x: 10, y: 6, width: 356, height: 30)
         savedPathBox.addSubview(savedPathLabel)
 
-        revealFileButton.toolTip = "在访达中显示安装包"
+        revealFileButton.toolTip = L10n.t("settings.updates.reveal_package")
         revealFileButton.onTap = { [weak self] in
             if let fileURL = self?.downloadedFileURL {
                 NSWorkspace.shared.activateFileViewerSelecting([fileURL])
@@ -1367,12 +1445,12 @@ enum SettingsTab {
         )
         projectCard.addSubview(codeBadge)
 
-        makeLabel("开源仓库 · GitHub", x: 62, y: 11, size: 13.5, weight: .medium, color: .labelColor, in: projectCard)
-        makeLabel("puppy-ai-project/chu-launch · 按 Esc 关闭设置", x: 62, y: 31, size: 11.5, weight: .regular, color: .tertiaryLabelColor, in: projectCard)
+        makeLabel(L10n.t("settings.project.title"), x: 62, y: 11, size: 13.5, weight: .medium, color: .labelColor, in: projectCard)
+        makeLabel(L10n.t("settings.project.subtitle"), x: 62, y: 31, size: 11.5, weight: .regular, color: .tertiaryLabelColor, in: projectCard)
 
         let arrowConfig = NSImage.SymbolConfiguration(pointSize: 12, weight: .semibold)
         let externalArrow = NSImageView(frame: NSRect(x: 404, y: 20, width: 18, height: 18))
-        externalArrow.image = NSImage(systemSymbolName: "arrow.up.right", accessibilityDescription: "打开仓库")?.withSymbolConfiguration(arrowConfig)
+        externalArrow.image = NSImage(systemSymbolName: "arrow.up.right", accessibilityDescription: L10n.t("settings.project.open"))?.withSymbolConfiguration(arrowConfig)
         externalArrow.contentTintColor = .tertiaryLabelColor
         externalArrow.imageAlignment = .alignCenter
         projectCard.addSubview(externalArrow)
@@ -1385,10 +1463,19 @@ enum SettingsTab {
         }
         currentTab = tab
         generalTabButton.isSelected = (tab == .general)
+        appearanceTabButton.isSelected = (tab == .appearance)
+        shortcutsTabButton.isSelected = (tab == .shortcuts)
         aboutTabButton.isSelected = (tab == .about)
         generalPage.isHidden = (tab != .general)
+        appearancePage.isHidden = (tab != .appearance)
+        shortcutsPage.isHidden = (tab != .shortcuts)
         aboutPage.isHidden = (tab != .about)
-        headerTitleLabel.stringValue = (tab == .general) ? "通用" : "关于"
+        switch tab {
+        case .general: headerTitleLabel.stringValue = L10n.t("settings.tab.general")
+        case .appearance: headerTitleLabel.stringValue = L10n.t("settings.tab.appearance")
+        case .shortcuts: headerTitleLabel.stringValue = L10n.t("settings.tab.shortcuts")
+        case .about: headerTitleLabel.stringValue = L10n.t("settings.tab.about")
+        }
         if tab == .about { onAboutSelected?() }
     }
 
@@ -1424,7 +1511,7 @@ enum SettingsTab {
             renderHotKeyStatus(
                 icon: "exclamationmark.circle",
                 color: .systemOrange,
-                text: "请搭配 ⌘、⌥ 或 ⌃ 修饰键，或直接使用功能键 F1–F12。",
+                text: L10n.t("settings.hotkey.invalid_modifier"),
                 emphasized: false
             )
             return true
@@ -1446,7 +1533,7 @@ enum SettingsTab {
             renderHotKeyStatus(
                 icon: "checkmark.circle.fill",
                 color: .systemGreen,
-                text: "已启用，在任意界面按下 \(hotKey.displayString) 即可呼出或隐藏启动器。",
+                text: L10n.f("settings.hotkey.status.enabled", hotKey.displayString),
                 emphasized: false
             )
         case .conflict(let hotKey, _):
@@ -1455,7 +1542,7 @@ enum SettingsTab {
             renderHotKeyStatus(
                 icon: "exclamationmark.triangle.fill",
                 color: .systemOrange,
-                text: "快捷键 \(hotKey.displayString) 已被系统或其他应用占用，请点击右侧更换。",
+                text: L10n.f("settings.hotkey.status.conflict", hotKey.displayString),
                 emphasized: false
             )
         case .disabled:
@@ -1464,7 +1551,7 @@ enum SettingsTab {
             renderHotKeyStatus(
                 icon: "info.circle",
                 color: .tertiaryLabelColor,
-                text: "已停用全局快捷键，点击右侧输入框重新设置或恢复默认。",
+                text: L10n.t("settings.hotkey.status.disabled"),
                 emphasized: false
             )
         }
@@ -1479,17 +1566,17 @@ enum SettingsTab {
             loginStatusIcon.image = NSImage(systemSymbolName: "exclamationmark.triangle.fill", accessibilityDescription: nil)?.withSymbolConfiguration(config)
             loginStatusIcon.contentTintColor = .systemOrange
             loginStatusLabel.textColor = .secondaryLabelColor
-            text = "设置失败：\(errorMessage)"
+            text = L10n.f("settings.login.status.failed", errorMessage)
         } else if enabled {
             loginStatusIcon.image = NSImage(systemSymbolName: "checkmark.circle.fill", accessibilityDescription: nil)?.withSymbolConfiguration(config)
             loginStatusIcon.contentTintColor = .systemGreen
             loginStatusLabel.textColor = .labelColor
-            text = "已开启，下次登录 macOS 时将在后台自动启动。"
+            text = L10n.t("settings.login.status.enabled")
         } else {
             loginStatusIcon.image = NSImage(systemSymbolName: "info.circle", accessibilityDescription: nil)?.withSymbolConfiguration(config)
             loginStatusIcon.contentTintColor = .tertiaryLabelColor
             loginStatusLabel.textColor = .secondaryLabelColor
-            text = "未开启，开机后需手动打开 Chu Launchpad。"
+            text = L10n.t("settings.login.status.disabled")
         }
 
         loginStatusLabel.stringValue = text
@@ -1518,7 +1605,7 @@ enum SettingsTab {
     func setDockPin(enabled: Bool?, busy: Bool = false, error: String? = nil) {
         if let enabled { dockSwitch.state = enabled ? .on : .off }
         dockSwitch.isEnabled = !busy && enabled != nil
-        dockStatusLabel.stringValue = error.map { "设置失败：" + $0 } ?? (busy ? "正在更新…" : (enabled == nil ? "无法读取 Dock 状态" : (enabled! ? "已固定，点击 Dock 图标可呼出" : "未固定，可随时开启")))
+        dockStatusLabel.stringValue = error.map { L10n.f("settings.dock.status.failed", $0) } ?? (busy ? L10n.t("settings.dock.status.updating") : (enabled == nil ? L10n.t("settings.dock.status.unreadable") : (enabled! ? L10n.t("settings.dock.status.pinned") : L10n.t("settings.dock.status.unpinned"))))
         dockStatusLabel.toolTip = error
     }
 
@@ -1537,9 +1624,21 @@ enum SettingsTab {
         onBlurRadiusChanged?(rounded)
     }
 
+    func setLanguage(_ language: AppLanguage) {
+        if let index = AppLanguage.allCases.firstIndex(of: language) {
+            languagePopup.selectItem(at: index)
+        }
+    }
+
+    @objc private func languagePopupChanged(_ sender: NSPopUpButton) {
+        guard let raw = sender.selectedItem?.representedObject as? String,
+              let selected = AppLanguage(rawValue: raw) else { return }
+        onLanguageChanged?(selected)
+    }
+
     @objc private func dockSwitchToggled() {
         dockSwitch.isEnabled = false
-        dockStatusLabel.stringValue = "正在更新…"
+        dockStatusLabel.stringValue = L10n.t("settings.dock.status.updating")
         onDockPinChanged?(dockSwitch.state == .on)
     }
 
@@ -1583,7 +1682,7 @@ enum SettingsTab {
             ? NSColor.white.withAlphaComponent(0.09)
             : NSColor.black.withAlphaComponent(0.07)
 
-        for card in [hotKeyCard, loginCard, dockCard, blurCard, productCard, updatesCard] {
+        for card in [hotKeyCard, loginCard, dockCard, blurCard, languageCard, productCard, updatesCard] {
             card.layer?.backgroundColor = cardFill.cgColor
             card.layer?.borderColor = cardBorder.cgColor
         }
@@ -1609,6 +1708,8 @@ enum SettingsTab {
         layer?.shadowOpacity = isDark ? 0.48 : 0.24
 
         generalTabButton.updateColors()
+        appearanceTabButton.updateColors()
+        shortcutsTabButton.updateColors()
         aboutTabButton.updateColors()
         hotKeyRecorder.updateColors()
         resetHotKeyButton.updateAppearanceColors()
@@ -1658,7 +1759,7 @@ enum SettingsTab {
         primaryStyle: SettingsActionButton.Style? = nil,
         primaryTitle: String? = nil,
         primaryLoading: Bool = false,
-        primaryLoadingText: String = "处理中…"
+        primaryLoadingText: String = L10n.t("settings.updates.processing")
     ) {
         if let primaryStyle, let primaryTitle {
             primaryActionButton.isHidden = false
@@ -1668,7 +1769,7 @@ enum SettingsTab {
             checkButton.isHidden = !showCheckButton
             if showCheckButton {
                 checkButton.frame = NSRect(x: 252, y: 20, width: 78, height: 30)
-                checkButton.configure(style: .secondary, title: "检查更新", loading: checkLoading, loadingText: "检查中…")
+                checkButton.configure(style: .secondary, title: L10n.t("settings.updates.check"), loading: checkLoading, loadingText: L10n.t("settings.updates.checking_button"))
                 checkButton.isEnabled = checkEnabled && !checkLoading
             }
         } else {
@@ -1676,7 +1777,7 @@ enum SettingsTab {
             checkButton.isHidden = !showCheckButton
             if showCheckButton {
                 checkButton.frame = NSRect(x: 334, y: 20, width: 88, height: 30)
-                checkButton.configure(style: .primary, title: "检查更新", loading: checkLoading, loadingText: "检查中…")
+                checkButton.configure(style: .primary, title: L10n.t("settings.updates.check"), loading: checkLoading, loadingText: L10n.t("settings.updates.checking_button"))
                 checkButton.isEnabled = checkEnabled && !checkLoading
             }
         }
@@ -1713,7 +1814,7 @@ enum SettingsTab {
                 spinner: false,
                 icon: "info.circle",
                 iconColor: .tertiaryLabelColor,
-                text: "点击“检查更新”查看是否有可用的新版本。",
+                text: L10n.t("settings.updates.status.idle"),
                 emphasized: false
             )
             layoutUpdateButtons(showCheckButton: true)
@@ -1724,7 +1825,7 @@ enum SettingsTab {
                 spinner: true,
                 icon: nil,
                 iconColor: .secondaryLabelColor,
-                text: "正在检查更新…",
+                text: L10n.t("settings.updates.status.checking"),
                 emphasized: false
             )
             layoutUpdateButtons(showCheckButton: true, checkLoading: true)
@@ -1735,7 +1836,7 @@ enum SettingsTab {
                 spinner: false,
                 icon: "checkmark.circle.fill",
                 iconColor: .systemGreen,
-                text: "当前已是最新版本（v\(currentVersion)）",
+                text: L10n.f("settings.updates.status.up_to_date", currentVersion),
                 emphasized: true
             )
             layoutUpdateButtons(showCheckButton: true)
@@ -1746,7 +1847,7 @@ enum SettingsTab {
                 spinner: false,
                 icon: "info.circle",
                 iconColor: .tertiaryLabelColor,
-                text: "暂无公开的正式版本。",
+                text: L10n.t("settings.updates.status.no_release"),
                 emphasized: false
             )
             layoutUpdateButtons(showCheckButton: true)
@@ -1757,10 +1858,10 @@ enum SettingsTab {
                 spinner: false,
                 icon: "arrow.down.circle.fill",
                 iconColor: .controlAccentColor,
-                text: "发现新版本 v\(newVersion)，点击“下载新版”开始下载。",
+                text: L10n.f("settings.updates.status.available", newVersion),
                 emphasized: true
             )
-            layoutUpdateButtons(showCheckButton: true, primaryStyle: .primary, primaryTitle: "下载新版")
+            layoutUpdateButtons(showCheckButton: true, primaryStyle: .primary, primaryTitle: L10n.t("settings.updates.download"))
 
         case .downloading(let newVersion, _, let progress):
             downloadedFileURL = nil
@@ -1773,14 +1874,14 @@ enum SettingsTab {
 
             if let fraction = progress.fraction {
                 let percent = Int((fraction * 100).rounded())
-                progressDetailLabel.stringValue = "正在下载 v\(newVersion) · \(percent)% (\(UpdateFormat.byteCount(progress.bytesWritten)) / \(UpdateFormat.byteCount(progress.totalBytes)))"
+                progressDetailLabel.stringValue = L10n.f("settings.updates.status.downloading_pct", newVersion, percent, UpdateFormat.byteCount(progress.bytesWritten), UpdateFormat.byteCount(progress.totalBytes))
             } else {
-                progressDetailLabel.stringValue = "正在下载 v\(newVersion) · 已下载 \(UpdateFormat.byteCount(progress.bytesWritten))"
+                progressDetailLabel.stringValue = L10n.f("settings.updates.status.downloading_bytes", newVersion, UpdateFormat.byteCount(progress.bytesWritten))
             }
             progressSpeedLabel.stringValue = UpdateFormat.speed(progress.bytesPerSecond)
             progressBar.setProgress(progress.fraction)
             // 下载中隐藏“检查更新”，只显示“取消下载”
-            layoutUpdateButtons(showCheckButton: false, primaryStyle: .secondary, primaryTitle: "取消下载")
+            layoutUpdateButtons(showCheckButton: false, primaryStyle: .secondary, primaryTitle: L10n.t("settings.updates.cancel_download"))
             setUpdatesCardHeight(132)
 
         case .downloaded(let newVersion, let fileURL):
@@ -1796,14 +1897,14 @@ enum SettingsTab {
             statusIcon.image = NSImage(systemSymbolName: "checkmark.circle.fill", accessibilityDescription: nil)?.withSymbolConfiguration(config)
             statusIcon.contentTintColor = .systemGreen
 
-            let doneText = "v\(newVersion) 下载完成，点击“重启安装”自动解压并更新"
+            let doneText = L10n.f("settings.updates.status.downloaded", newVersion)
             statusLabel.stringValue = doneText
             statusLabel.textColor = .labelColor
             layoutStatusLabel(statusLabel, text: doneText, centerY: 92)
 
-            savedPathLabel.stringValue = "保存路径：\(fileURL.path)"
+            savedPathLabel.stringValue = L10n.f("settings.updates.saved_path", fileURL.path)
             savedPathLabel.toolTip = fileURL.path
-            layoutUpdateButtons(showCheckButton: true, primaryStyle: .success, primaryTitle: "重启安装")
+            layoutUpdateButtons(showCheckButton: true, primaryStyle: .success, primaryTitle: L10n.t("settings.updates.install_restart"))
             setUpdatesCardHeight(166)
 
         case .installing(let newVersion, let fileURL):
@@ -1816,20 +1917,20 @@ enum SettingsTab {
             statusSpinner.startAnimation(nil)
             statusLabel.isHidden = false
 
-            let text = "正在解压 v\(newVersion) 并准备重启安装…"
+            let text = L10n.f("settings.updates.status.installing", newVersion)
             statusLabel.stringValue = text
             statusLabel.textColor = .labelColor
             layoutStatusLabel(statusLabel, text: text, centerY: 92)
 
-            savedPathLabel.stringValue = "保存路径：\(fileURL.path)"
+            savedPathLabel.stringValue = L10n.f("settings.updates.saved_path", fileURL.path)
             savedPathLabel.toolTip = fileURL.path
             layoutUpdateButtons(
                 showCheckButton: true,
                 checkEnabled: false,
                 primaryStyle: .success,
-                primaryTitle: "重启安装",
+                primaryTitle: L10n.t("settings.updates.install_restart"),
                 primaryLoading: true,
-                primaryLoadingText: "安装中…"
+                primaryLoadingText: L10n.t("settings.updates.installing_button")
             )
             setUpdatesCardHeight(166)
 
@@ -1843,7 +1944,7 @@ enum SettingsTab {
                 emphasized: false
             )
             if retryURL != nil {
-                layoutUpdateButtons(showCheckButton: true, primaryStyle: .primary, primaryTitle: "重试下载")
+                layoutUpdateButtons(showCheckButton: true, primaryStyle: .primary, primaryTitle: L10n.t("settings.updates.retry_download"))
             } else {
                 layoutUpdateButtons(showCheckButton: true)
             }
@@ -1893,8 +1994,8 @@ enum SettingsTab {
         guard let hit = super.hitTest(point) else { return nil }
         var cursor: NSView? = hit
         while let current = cursor, current !== self {
-            // 原生 NSSlider / NSSwitch 内部含子视图（macOS 液态玻璃控件），必须原样返回 hit 才能正常响应拖动
-            if current is NSSlider || current is NSSwitch {
+            // 原生 NSSlider / NSSwitch / NSPopUpButton 内部含子视图，必须原样返回 hit 才能正常响应交互
+            if current is NSSlider || current is NSSwitch || current is NSPopUpButton {
                 return hit
             }
             if current is SettingsActionButton || current is InteractiveCardView || current is SidebarTabButton || current is HotKeyRecorderControl {
@@ -1910,7 +2011,7 @@ enum SettingsTab {
         cancelHotKeyRecording()
         // 避免点击滑块附近误触发整个设置面板拖动
         let pointInBlurCard = blurCard.convert(event.locationInWindow, from: nil)
-        if !generalPage.isHidden && blurSlider.frame.insetBy(dx: -8, dy: -6).contains(pointInBlurCard) {
+        if !appearancePage.isHidden && blurSlider.frame.insetBy(dx: -8, dy: -6).contains(pointInBlurCard) {
             return
         }
         guard let parent = superview else { return }
