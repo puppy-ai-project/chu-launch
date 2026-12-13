@@ -29,7 +29,12 @@ enum AppScanner {
     }
 
     static var defaultRoots: [URL] {
-        [URL(fileURLWithPath: "/Applications"), URL(fileURLWithPath: "/System/Applications"), FileManager.default.homeDirectoryForCurrentUser.appendingPathComponent("Applications")]
+        [
+            URL(fileURLWithPath: "/Applications"),
+            URL(fileURLWithPath: "/System/Applications"),
+            URL(fileURLWithPath: "/System/Cryptexes/App/System/Applications"),
+            FileManager.default.homeDirectoryForCurrentUser.appendingPathComponent("Applications")
+        ]
     }
 
     static func isInsideApplicationDirectory(path: String) -> Bool {
