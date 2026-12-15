@@ -50,12 +50,21 @@ enum AppScanner {
         let fm = FileManager.default
         var found: [String: AppRecord] = [:]
         for root in roots {
+            let resolvedRoot = root.standardizedFileURL.resolvingSymlinksInPath()
+            let rootComponents = resolvedRoot.pathComponents
             guard let enumerator = fm.enumerator(at: root, includingPropertiesForKeys: nil, options: [.skipsHiddenFiles, .skipsPackageDescendants]) else { continue }
             for case let url as URL in enumerator where url.pathExtension.lowercased() == "app" {
-                let path = url.standardizedFileURL.path
+                let resolvedURL = url.standardizedFileURL.resolvingSymlinksInPath()
+                let path = resolvedURL.path
                 let name = displayName(for: url)
-                let relative = url.path.dropFirst(root.standardizedFileURL.path.count).split(separator: "/")
-                let folder = relative.count > 1 ? fm.displayName(atPath: root.appendingPathComponent(String(relative[0])).path) : nil
+                // Some system app roots are directory aliases into /System/Volumes.
+                // Comparing the unresolved root length with an enumerated resolved path
+                // can slice into the middle of the path (Safari became "tem").
+                let relativeComponents = Array(resolvedURL.pathComponents.dropFirst(rootComponents.count))
+                let isDescendant = resolvedURL.path.hasPrefix(resolvedRoot.path + "/")
+                let folder = isDescendant && relativeComponents.count > 1
+                    ? fm.displayName(atPath: resolvedRoot.appendingPathComponent(relativeComponents[0]).path)
+                    : nil
                 let dates = try? url.resourceValues(forKeys: [.addedToDirectoryDateKey, .creationDateKey])
                 found[path] = AppRecord(path: path, name: name, folder: folder, installedAt: dates?.addedToDirectoryDate ?? dates?.creationDate)
             }
