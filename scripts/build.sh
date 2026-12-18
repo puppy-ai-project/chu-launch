@@ -99,4 +99,5 @@ for lproj in Resources/*.lproj; do
         cp -R "$lproj" "$AGENT/Contents/Resources/"
     fi
 done
+touch "$APP"
 printf 'Built %s\n' "$APP"
