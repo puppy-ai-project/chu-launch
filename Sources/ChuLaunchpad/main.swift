@@ -891,6 +891,7 @@ enum AnimationHelper {
         let frame = iconImageView.frame
         return frame.insetBy(dx: frame.width * 12 / 128, dy: frame.height * 12 / 128)
     }
+    func replaceIcon(_ image: NSImage) { iconImageView.image = image }
     var currentIconImage: NSImage? { iconImageView.image }
     var iconFrameInSelf: NSRect { iconImageView.frame }
     var dropTargetRectInSelf: NSRect {
@@ -1361,6 +1362,8 @@ enum AnimationHelper {
             let icon: NSImage
             if app.path.hasPrefix("chu-folder:") {
                 icon = Self.folderIcon(apps: folders[app.name] ?? [], iconCache: iconCache)
+            } else if app.path == CalendarIcon.path {
+                icon = CalendarIcon.image()
             } else if let cached = iconCache.object(forKey: key) {
                 icon = cached
             } else {
@@ -1405,7 +1408,7 @@ enum AnimationHelper {
         let inset = (128 - 3 * size - 2 * gap) / 2
         for (index, app) in apps.prefix(9).enumerated() {
             let key = app.path as NSString
-            let icon = iconCache.object(forKey: key) ?? applicationIcon
+            let icon = app.path == CalendarIcon.path ? CalendarIcon.image() : (iconCache.object(forKey: key) ?? applicationIcon)
             let x = inset + CGFloat(index % 3) * (size + gap)
             let y = 128 - inset - size - CGFloat(index / 3) * (size + gap)
             icon.draw(in: NSRect(x: x, y: y, width: size, height: size))
@@ -2706,7 +2709,33 @@ private enum AppSortOrder: Int {
         source.resume()
     }
 
+    @objc private func calendarChanged(_ notification: Notification) {
+        Task { @MainActor in self.refreshCalendarIcon() }
+    }
+
+    private func refreshCalendarIcon() {
+        let today = CalendarIcon.image()
+        guard lastCalendarIcon !== today else { return }
+        lastCalendarIcon = today
+        for item in pagedContainer.allItems + folderPages.allItems {
+            guard let app = item.appRecord else { continue }
+            if app.path == CalendarIcon.path {
+                item.replaceIcon(today)
+            } else if app.path.hasPrefix("chu-folder:"), let members = folderContents[app.name],
+                      members.prefix(9).contains(where: { $0.path == CalendarIcon.path }) {
+                item.replaceIcon(PageGridView.folderIcon(apps: members, iconCache: iconCache))
+            }
+        }
+    }
+
+    private var lastCalendarIcon: NSImage?
+
     func applicationDidFinishLaunching(_ notification: Notification) {
+        for name in [Notification.Name.NSCalendarDayChanged, .NSSystemTimeZoneDidChange, .NSSystemClockDidChange, .chuLanguageDidChange] {
+            NotificationCenter.default.addObserver(self, selector: #selector(calendarChanged(_:)), name: name, object: nil)
+        }
+        NSWorkspace.shared.notificationCenter.addObserver(self, selector: #selector(calendarChanged(_:)),
+                                                          name: NSWorkspace.didWakeNotification, object: nil)
         NSApp.setActivationPolicy(.accessory)
         DistributedNotificationCenter.default().addObserver(self, selector: #selector(toggleFromDock(_:)),
             name: Notification.Name(DockPin.toggleNotification), object: nil, suspensionBehavior: .deliverImmediately)
@@ -3554,6 +3583,7 @@ private enum AppSortOrder: Int {
         if let item = itemLookup[app.path], let image = item.currentIconImage {
             return image
         }
+        if app.path == CalendarIcon.path { return CalendarIcon.image() }
         if let cached = iconCache.object(forKey: app.path as NSString) {
             return cached
         }
@@ -4049,6 +4079,7 @@ private enum AppSortOrder: Int {
     }
 
     private func show() {
+        refreshCalendarIcon()
         if window.isVisible {
             if !launcherTargetVisible { updateManager.checkForUpdatesIfNeeded() }
             let screen = window.screen ?? NSScreen.screens.first(where: { $0.frame.contains(NSEvent.mouseLocation) }) ?? NSScreen.main ?? NSScreen.screens[0]
